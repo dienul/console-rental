@@ -3,6 +3,7 @@ package app
 import (
 	"game-console-rental/internal/config"
 	"game-console-rental/internal/router"
+	"game-console-rental/internal/seed"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -27,6 +28,14 @@ func NewApp() (*App, error) {
 
 	// Database migration
 	if err := config.MigrateDB(db); err != nil {
+		if sqlDB, closeErr := db.DB(); closeErr == nil {
+			sqlDB.Close()
+		}
+		return nil, err
+	}
+
+	// Admin seeder
+	if err := seed.SeedAdmin(db, cfg); err != nil {
 		if sqlDB, closeErr := db.DB(); closeErr == nil {
 			sqlDB.Close()
 		}
