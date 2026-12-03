@@ -53,3 +53,20 @@ func Fail(
 		},
 	})
 }
+
+func SuccessWithPagination(
+	c *gin.Context,
+	status int,
+	message string,
+	data any,
+	meta *PaginationMeta,
+) {
+
+	c.JSON(status, BaseResponse{
+		Success: true,
+		Message: message,
+		Data:    data,
+		Error:   nil,
+		Meta:    meta,
+	})
+}

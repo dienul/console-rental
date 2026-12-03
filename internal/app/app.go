@@ -3,6 +3,8 @@ package app
 import (
 	"game-console-rental/internal/auth"
 	"game-console-rental/internal/config"
+	"game-console-rental/internal/domain"
+	"game-console-rental/internal/external/rawg"
 	"game-console-rental/internal/handler"
 	"game-console-rental/internal/middleware"
 	"game-console-rental/internal/repository"
@@ -53,11 +55,19 @@ func NewApp() (*App, error) {
 		cfg.JWTExpirationHours,
 	)
 
+	// External Client
+	rawgClient := rawg.NewClient(
+		cfg.RAWGBaseURL,
+		cfg.RAWGAPIKey,
+	)
+
 	// Authentication Middleware
 	authMiddleware := middleware.Authenticate(jwtManager)
+	adminMiddleware := middleware.RequireRole(domain.RoleAdmin)
 
 	// Repository
 	userRepo := repository.NewUserRepository(db)
+	platformRepo := repository.NewPlatformRepository(db)
 
 	// Service
 	authService := service.NewAuthService(
@@ -65,16 +75,23 @@ func NewApp() (*App, error) {
 		jwtManager,
 	)
 	userService := service.NewUserService(userRepo)
+	platformService := service.NewPlatformService(
+		platformRepo,
+		rawgClient,
+	)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
 	userHandler := handler.NewUserHandler(userService)
+	platformHandler := handler.NewPlatformHandler(platformService)
 
 	// Router
 	r := router.NewRouter(
 		authHandler,
 		userHandler,
+		platformHandler,
 		authMiddleware,
+		adminMiddleware,
 	)
 
 	return &App{

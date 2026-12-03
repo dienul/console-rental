@@ -1,11 +1,21 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 const (
 	CategoryPlayStation = "PlayStation"
 	CategoryXbox        = "Xbox"
 	CategoryNintendo    = "Nintendo"
+)
+
+var (
+	ErrRAWGAPI           = errors.New("RAWG API error")
+	ErrInvalidCategory   = errors.New("invalid platform category")
+	ErrInvalidPagination = errors.New("invalid pagination")
 )
 
 type Platform struct {
@@ -17,4 +27,8 @@ type Platform struct {
 	YearStart      *int      `gorm:"type:integer"`
 	CreatedAt      time.Time `gorm:"type:timestamptz;not null;default:now()"`
 	UpdatedAt      time.Time `gorm:"type:timestamptz;not null;default:now()"`
+}
+
+type PlatformRepository interface {
+	GetImportedRAWGIDs(ctx context.Context) ([]int, error)
 }

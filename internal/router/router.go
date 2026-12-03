@@ -12,7 +12,9 @@ import (
 func NewRouter(
 	authHandler *handler.AuthHandler,
 	userHandler *handler.UserHandler,
+	platformHandler *handler.PlatformHandler,
 	authMiddleware gin.HandlerFunc,
+	adminMiddleware gin.HandlerFunc,
 ) *gin.Engine {
 
 	r := gin.Default()
@@ -37,6 +39,13 @@ func NewRouter(
 		api,
 		userHandler,
 		authMiddleware,
+	)
+
+	registerPlatformRoutes(
+		api,
+		platformHandler,
+		authMiddleware,
+		adminMiddleware,
 	)
 
 	return r

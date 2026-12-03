@@ -1,1 +1,27 @@
 package router
+
+import (
+	"game-console-rental/internal/handler"
+
+	"github.com/gin-gonic/gin"
+)
+
+func registerPlatformRoutes(
+	group *gin.RouterGroup,
+	platformHandler *handler.PlatformHandler,
+	authMiddleware gin.HandlerFunc,
+	adminMiddleware gin.HandlerFunc,
+) {
+
+	adminGroup := group.Group("/admin")
+
+	adminGroup.Use(
+		authMiddleware,
+		adminMiddleware,
+	)
+
+	adminGroup.GET(
+		"/rawg/platforms",
+		platformHandler.ExplorePlatforms,
+	)
+}
