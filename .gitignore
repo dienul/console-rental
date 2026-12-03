@@ -1,0 +1,17 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+
+# Build
+bin/
+*.exe
+
+# Testing
+coverage.out
+
+# Operating System
+.DS_Store
