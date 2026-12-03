@@ -2,8 +2,11 @@ package app
 
 import (
 	"game-console-rental/internal/config"
+	"game-console-rental/internal/handler"
+	"game-console-rental/internal/repository"
 	"game-console-rental/internal/router"
 	"game-console-rental/internal/seed"
+	"game-console-rental/internal/service"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -42,7 +45,17 @@ func NewApp() (*App, error) {
 		return nil, err
 	}
 
-	r := router.NewRouter()
+	// Repository
+	userRepo := repository.NewUserRepository(db)
+
+	// Service
+	authService := service.NewAuthService(userRepo)
+
+	// Handler
+	authHandler := handler.NewAuthHandler(authService)
+
+	// Router
+	r := router.NewRouter(authHandler)
 
 	return &App{
 		Config: cfg,

@@ -1,5 +1,7 @@
 package response
 
+import "github.com/gin-gonic/gin"
+
 type BaseResponse struct {
 	Success bool            `json:"success"`
 	Message string          `json:"message"`
@@ -18,4 +20,36 @@ type PaginationMeta struct {
 	Limit      int   `json:"limit"`
 	TotalItems int64 `json:"total_items"`
 	TotalPages int   `json:"total_pages"`
+}
+
+func Success(
+	c *gin.Context,
+	status int,
+	message string,
+	data any,
+) {
+	c.JSON(status, BaseResponse{
+		Success: true,
+		Message: message,
+		Data:    data,
+		Error:   nil,
+	})
+}
+
+func Fail(
+	c *gin.Context,
+	status int,
+	message string,
+	code string,
+	details map[string]any,
+) {
+	c.JSON(status, BaseResponse{
+		Success: false,
+		Message: message,
+		Data:    nil,
+		Error: &ErrorResponse{
+			Code:    code,
+			Details: details,
+		},
+	})
 }
