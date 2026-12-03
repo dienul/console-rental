@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 const (
 	PlanWeekly  = "Weekly"
@@ -19,4 +23,23 @@ type RentalPlan struct {
 	UpdatedAt    time.Time `gorm:"type:timestamptz;not null;default:now()"`
 
 	Platform Platform `gorm:"foreignKey:PlatformID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+}
+
+var (
+	ErrRentalPlanNotFound      = errors.New("rental plan not found")
+	ErrRentalPlanAlreadyExists = errors.New("rental plan already exists")
+	ErrInvalidRentalPlanInput  = errors.New("invalid rental plan input")
+)
+
+type RentalPlanRepository interface {
+	Create(
+		ctx context.Context,
+		plan *RentalPlan,
+	) error
+
+	FindByPlatformAndDuration(
+		ctx context.Context,
+		platformID int64,
+		durationDays int,
+	) (*RentalPlan, error)
 }

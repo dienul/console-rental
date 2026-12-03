@@ -14,6 +14,7 @@ func NewRouter(
 	userHandler *handler.UserHandler,
 	platformHandler *handler.PlatformHandler,
 	consoleHandler *handler.ConsoleHandler,
+	rentalPlanHandler *handler.RentalPlanHandler,
 	authMiddleware gin.HandlerFunc,
 	adminMiddleware gin.HandlerFunc,
 ) *gin.Engine {
@@ -52,6 +53,13 @@ func NewRouter(
 	registerConsoleRoutes(
 		api,
 		consoleHandler,
+		authMiddleware,
+		adminMiddleware,
+	)
+
+	registerRentalPlanRoutes(
+		api,
+		rentalPlanHandler,
 		authMiddleware,
 		adminMiddleware,
 	)

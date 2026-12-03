@@ -69,6 +69,7 @@ func NewApp() (*App, error) {
 	userRepo := repository.NewUserRepository(db)
 	platformRepo := repository.NewPlatformRepository(db)
 	consoleRepo := repository.NewConsoleRepository(db)
+	rentalPlanRepo := repository.NewRentalPlanRepository(db)
 
 	// Service
 	authService := service.NewAuthService(
@@ -84,12 +85,17 @@ func NewApp() (*App, error) {
 		consoleRepo,
 		platformRepo,
 	)
+	rentalPlanService := service.NewRentalPlanService(
+		rentalPlanRepo,
+		platformRepo,
+	)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
 	userHandler := handler.NewUserHandler(userService)
 	platformHandler := handler.NewPlatformHandler(platformService)
 	consoleHandler := handler.NewConsoleHandler(consoleService)
+	rentalPlanHandler := handler.NewRentalPlanHandler(rentalPlanService)
 
 	// Router
 	r := router.NewRouter(
@@ -97,6 +103,7 @@ func NewApp() (*App, error) {
 		userHandler,
 		platformHandler,
 		consoleHandler,
+		rentalPlanHandler,
 		authMiddleware,
 		adminMiddleware,
 	)
