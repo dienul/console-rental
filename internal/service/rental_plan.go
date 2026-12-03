@@ -123,6 +123,33 @@ func (s *RentalPlanService) UpdateRentalPlanStatus(
 	)
 }
 
+func (s *RentalPlanService) GetActiveRentalPlans(
+	ctx context.Context,
+	platformID int64,
+) ([]domain.RentalPlan, error) {
+
+	// 1. Validate platform ID
+	if platformID <= 0 {
+		return nil, domain.ErrInvalidRentalPlanInput
+	}
+
+	// 2. Check platform existence
+	_, err := s.platformRepo.FindByID(
+		ctx,
+		platformID,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Retrieve active rental plans
+	return s.rentalPlanRepo.FindActiveByPlatformID(
+		ctx,
+		platformID,
+	)
+}
+
 func getRentalPlanName(durationDays int) (string, error) {
 
 	switch durationDays {

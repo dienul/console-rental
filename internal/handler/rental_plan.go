@@ -248,6 +248,100 @@ func (h *RentalPlanHandler) UpdateRentalPlanStatus(
 	)
 }
 
+func (h *RentalPlanHandler) GetActiveRentalPlans(
+	c *gin.Context,
+) {
+
+	// 1. Parse platform ID
+	platformID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || platformID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid platform ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 2. Execute service
+	plans, err :=
+		h.rentalPlanService.GetActiveRentalPlans(
+			c.Request.Context(),
+			platformID,
+		)
+
+	// 3. Handle error
+	if err != nil {
+		switch {
+		case errors.Is(err, domain.ErrPlatformNotFound):
+
+			response.Fail(
+				c,
+				http.StatusNotFound,
+				"Platform not found",
+				"PLATFORM_NOT_FOUND",
+				nil,
+			)
+
+		case errors.Is(err, domain.ErrInvalidRentalPlanInput):
+
+			response.Fail(
+				c,
+				http.StatusBadRequest,
+				"Validation failed",
+				"VALIDATION_ERROR",
+				nil,
+			)
+
+		default:
+
+			response.Fail(
+				c,
+				http.StatusInternalServerError,
+				"Internal server error",
+				"INTERNAL_SERVER_ERROR",
+				nil,
+			)
+		}
+
+		return
+	}
+
+	// 4. Map domain to public DTO
+	results := make(
+		[]dto.ConsoleRentalPlanResponse,
+		0,
+	)
+
+	for _, plan := range plans {
+		results = append(
+			results,
+			dto.ConsoleRentalPlanResponse{
+				ID:           plan.ID,
+				Name:         plan.Name,
+				DurationDays: plan.DurationDays,
+				Price:        plan.Price,
+				IsActive:     plan.IsActive,
+			},
+		)
+	}
+
+	// 5. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Rental plans retrieved successfully",
+		results,
+	)
+}
+
 func toRentalPlanResponse(
 	plan *domain.RentalPlan,
 ) dto.RentalPlanResponse {

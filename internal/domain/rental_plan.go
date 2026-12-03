@@ -54,4 +54,9 @@ type RentalPlanRepository interface {
 		id int64,
 		isActive bool,
 	) (*RentalPlan, error)
+
+	FindActiveByPlatformID(
+		ctx context.Context,
+		platformID int64,
+	) ([]RentalPlan, error)
 }

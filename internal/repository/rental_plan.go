@@ -148,3 +148,26 @@ func (r *RentalPlanRepository) UpdateStatus(
 		},
 	)
 }
+
+func (r *RentalPlanRepository) FindActiveByPlatformID(
+	ctx context.Context,
+	platformID int64,
+) ([]domain.RentalPlan, error) {
+
+	plans := make([]domain.RentalPlan, 0)
+
+	err := r.db.WithContext(ctx).
+		Where(
+			"platform_id = ? AND is_active = ?",
+			platformID,
+			true,
+		).
+		Order("duration_days ASC").
+		Find(&plans).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return plans, nil
+}

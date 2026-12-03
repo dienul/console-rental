@@ -13,6 +13,13 @@ func registerRentalPlanRoutes(
 	adminMiddleware gin.HandlerFunc,
 ) {
 
+	// Public routes
+	group.GET(
+		"/platforms/:id/plans",
+		rentalPlanHandler.GetActiveRentalPlans,
+	)
+
+	// Admin routes
 	adminGroup := group.Group("/admin")
 
 	adminGroup.Use(
