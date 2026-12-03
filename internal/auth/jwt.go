@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"errors"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -16,6 +18,11 @@ type Claims struct {
 	Role string `json:"role"`
 	jwt.RegisteredClaims
 }
+
+var (
+	ErrInvalidToken = errors.New("invalid token")
+	ErrExpiredToken = errors.New("expired token")
+)
 
 func NewJWTManager(
 	secret string,
@@ -52,4 +59,37 @@ func (j *JWTManager) GenerateToken(
 
 func (j *JWTManager) ExpiresIn() int64 {
 	return int64(j.expiration / time.Second)
+}
+
+func (j *JWTManager) VerifyToken(
+	tokenString string,
+) (*Claims, error) {
+
+	claims := &Claims{}
+
+	token, err := jwt.ParseWithClaims(
+		tokenString,
+		claims,
+		func(token *jwt.Token) (any, error) {
+			return j.secret, nil
+		},
+		jwt.WithValidMethods([]string{"HS256"}),
+		jwt.WithExpirationRequired(),
+	)
+
+	if err != nil {
+		if errors.Is(err, jwt.ErrTokenExpired) {
+			return nil, ErrExpiredToken
+		}
+
+		return nil, fmt.Errorf(
+			"%w: %v", ErrInvalidToken, err,
+		)
+	}
+
+	if !token.Valid {
+		return nil, ErrInvalidToken
+	}
+
+	return claims, nil
 }

@@ -61,3 +61,24 @@ func (r *UserRepository) FindByEmail(
 
 	return &user, nil
 }
+
+func (r *UserRepository) FindByID(
+	ctx context.Context,
+	id int64,
+) (*domain.User, error) {
+
+	var user domain.User
+
+	err := r.db.WithContext(ctx).
+		First(&user, id).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrUserNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &user, nil
+}

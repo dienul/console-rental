@@ -11,7 +11,10 @@ import (
 
 func NewRouter(
 	authHandler *handler.AuthHandler,
+	userHandler *handler.UserHandler,
+	authMiddleware gin.HandlerFunc,
 ) *gin.Engine {
+
 	r := gin.Default()
 	r.SetTrustedProxies(nil)
 
@@ -29,6 +32,12 @@ func NewRouter(
 	api := r.Group("/api/v1")
 
 	registerAuthRoutes(api, authHandler)
+
+	registerUserRoutes(
+		api,
+		userHandler,
+		authMiddleware,
+	)
 
 	return r
 }

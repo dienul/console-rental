@@ -4,6 +4,7 @@ import (
 	"game-console-rental/internal/auth"
 	"game-console-rental/internal/config"
 	"game-console-rental/internal/handler"
+	"game-console-rental/internal/middleware"
 	"game-console-rental/internal/repository"
 	"game-console-rental/internal/router"
 	"game-console-rental/internal/seed"
@@ -52,6 +53,9 @@ func NewApp() (*App, error) {
 		cfg.JWTExpirationHours,
 	)
 
+	// Authentication Middleware
+	authMiddleware := middleware.Authenticate(jwtManager)
+
 	// Repository
 	userRepo := repository.NewUserRepository(db)
 
@@ -60,12 +64,18 @@ func NewApp() (*App, error) {
 		userRepo,
 		jwtManager,
 	)
+	userService := service.NewUserService(userRepo)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
+	userHandler := handler.NewUserHandler(userService)
 
 	// Router
-	r := router.NewRouter(authHandler)
+	r := router.NewRouter(
+		authHandler,
+		userHandler,
+		authMiddleware,
+	)
 
 	return &App{
 		Config: cfg,
