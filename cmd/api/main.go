@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 
 	"game-console-rental/internal/config"
@@ -13,11 +12,20 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println("Application configuration loaded")
-	fmt.Println("App Name:", cfg.AppName)
-	fmt.Println("Environment:", cfg.AppEnv)
-	fmt.Println("Port:", cfg.Port)
-	fmt.Println("Database Host:", cfg.DBHost)
-	fmt.Println("Database Name:", cfg.DBName)
-	fmt.Println("JWT Expiration Hours:", cfg.JWTExpirationHours)
+	log.Println("Application configuration loaded")
+
+	db, err := config.ConnectDB(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("Database connected successfully")
+	log.Println("Database name:", cfg.DBName)
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer sqlDB.Close()
 }
