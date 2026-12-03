@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type PlatformRepository struct {
@@ -83,4 +84,118 @@ func (r *PlatformRepository) Create(
 	}
 
 	return nil
+}
+
+func (r *PlatformRepository) FindAll(
+	ctx context.Context,
+	filter domain.PlatformFilter,
+) ([]domain.PlatformWithStock, int64, error) {
+
+	platforms := make([]domain.PlatformWithStock, 0)
+	var totalItems int64
+
+	// Count matching platforms
+	countQuery := r.db.WithContext(ctx).
+		Model(&domain.Platform{})
+
+	countQuery = applyPlatformFilters(
+		countQuery,
+		filter,
+	)
+
+	if err := countQuery.Count(&totalItems).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Retrieve platform data with stock
+	query := r.stockQuery(ctx)
+
+	query = applyPlatformFilters(query, filter)
+
+	sortColumn := "created_at"
+
+	if filter.Sort == "name" {
+		sortColumn = "name"
+	}
+
+	err := query.
+		Order(clause.OrderByColumn{
+			Column: clause.Column{
+				Table: "platforms",
+				Name:  sortColumn,
+			},
+			Desc: filter.Order == "desc",
+		}).
+		Order("platforms.id DESC").
+		Limit(filter.Limit).
+		Offset(filter.Offset).
+		Scan(&platforms).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return platforms, totalItems, nil
+}
+
+func (r *PlatformRepository) FindByID(
+	ctx context.Context,
+	id int64,
+) (*domain.PlatformWithStock, error) {
+
+	var platform domain.PlatformWithStock
+
+	result := r.stockQuery(ctx).
+		Where("platforms.id = ?", id).
+		Scan(&platform)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return nil, domain.ErrPlatformNotFound
+	}
+
+	return &platform, nil
+}
+
+func applyPlatformFilters(
+	query *gorm.DB,
+	filter domain.PlatformFilter,
+) *gorm.DB {
+
+	if filter.Search != "" {
+		query = query.Where(
+			"platforms.name ILIKE ?",
+			"%"+filter.Search+"%",
+		)
+	}
+
+	if filter.Category != "" {
+		query = query.Where(
+			"platforms.category = ?",
+			filter.Category,
+		)
+	}
+
+	return query
+}
+
+func (r *PlatformRepository) stockQuery(ctx context.Context) *gorm.DB {
+
+	return r.db.WithContext(ctx).
+		Table("platforms").
+		Select(`
+			platforms.*,
+			COUNT(consoles.id) AS total_units,
+			COUNT(consoles.id) FILTER (
+				WHERE consoles.availability = true
+			) AS available_units
+		`).
+		Joins(`
+			LEFT JOIN consoles
+			ON consoles.platform_id = platforms.id
+		`).
+		Group("platforms.id")
 }

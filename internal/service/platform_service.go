@@ -203,6 +203,99 @@ func (s *PlatformService) ImportPlatform(
 	return nil, domain.ErrRAWGPlatformNotFound
 }
 
+func (s *PlatformService) GetPlatforms(
+	ctx context.Context,
+	req dto.ListPlatformRequest,
+) ([]domain.PlatformWithStock, pagination.Result, error) {
+
+	params := pagination.Params{
+		Page:  req.Page,
+		Limit: req.Limit,
+	}
+
+	if !params.IsValid() {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	search := strings.TrimSpace(req.Search)
+
+	category := strings.ToLower(
+		strings.TrimSpace(req.Category),
+	)
+
+	switch category {
+	case "":
+		// No category filter
+
+	case "playstation":
+		category = domain.CategoryPlayStation
+
+	case "xbox":
+		category = domain.CategoryXbox
+
+	case "nintendo":
+		category = domain.CategoryNintendo
+
+	default:
+		return nil, pagination.Result{},
+			domain.ErrInvalidCategory
+	}
+
+	if req.Sort != "created_at" && req.Sort != "name" {
+		return nil, pagination.Result{},
+			domain.ErrInvalidSort
+	}
+
+	if req.Order != "asc" && req.Order != "desc" {
+		return nil, pagination.Result{},
+			domain.ErrInvalidOrder
+	}
+
+	// Prevent integer overflow when calculating offset
+	maxInt := int(^uint(0) >> 1)
+
+	if params.Page-1 > maxInt/params.Limit {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	filter := domain.PlatformFilter{
+		Search:   search,
+		Category: category,
+		Sort:     req.Sort,
+		Order:    req.Order,
+		Limit:    params.Limit,
+		Offset:   params.Offset(),
+	}
+
+	platforms, totalItems, err :=
+		s.platformRepo.FindAll(ctx, filter)
+
+	if err != nil {
+		return nil, pagination.Result{}, err
+	}
+
+	meta := pagination.NewResult(
+		params,
+		totalItems,
+	)
+
+	return platforms, meta, nil
+}
+
+func (s *PlatformService) GetPlatformDetail(
+	ctx context.Context,
+	id int64,
+) (*domain.PlatformWithStock, error) {
+
+	if id <= 0 {
+		return nil, domain.ErrInvalidPlatformID
+	}
+
+	return s.platformRepo.FindByID(ctx, id)
+}
+
 func isSupportedCategory(category string) bool {
 	switch strings.ToLower(category) {
 	case "playstation", "xbox", "nintendo":
