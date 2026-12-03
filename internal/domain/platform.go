@@ -1,1 +1,20 @@
 package domain
+
+import "time"
+
+const (
+	CategoryPlayStation = "PlayStation"
+	CategoryXbox        = "Xbox"
+	CategoryNintendo    = "Nintendo"
+)
+
+type Platform struct {
+	ID             int64     `gorm:"primaryKey;autoIncrement"`
+	RawgPlatformID int       `gorm:"type:integer;not null;unique"`
+	Name           string    `gorm:"type:varchar(150);not null"`
+	Slug           string    `gorm:"type:varchar(150);not null"`
+	Category       string    `gorm:"type:varchar(50);not null;check:chk_platform_category,category IN ('PlayStation','Xbox','Nintendo')"`
+	YearStart      *int      `gorm:"type:integer"`
+	CreatedAt      time.Time `gorm:"type:timestamptz;not null;default:now()"`
+	UpdatedAt      time.Time `gorm:"type:timestamptz;not null;default:now()"`
+}

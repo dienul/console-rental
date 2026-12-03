@@ -3,29 +3,29 @@ package main
 import (
 	"log"
 
-	"game-console-rental/internal/config"
+	"game-console-rental/internal/app"
 )
 
 func main() {
-	cfg, err := config.LoadEnv()
+	application, err := app.NewApp()
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	sqlDB, err := application.DB.DB()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer sqlDB.Close()
 
 	log.Println("Application configuration loaded")
-
-	db, err := config.ConnectDB(cfg)
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	log.Println("Database connected successfully")
-	log.Println("Database name:", cfg.DBName)
+	log.Println("Starting server on port:", application.Config.Port)
 
-	sqlDB, err := db.DB()
-	if err != nil {
-		log.Fatal(err)
+	if err := application.Router.Run(
+		":" + application.Config.Port,
+	); err != nil {
+		log.Printf("Failed to start server: %v", err)
+		return
 	}
-
-	defer sqlDB.Close()
 }
