@@ -14,6 +14,7 @@ func MigrateDB(db *gorm.DB) error {
 		&domain.Platform{},
 		&domain.Console{},
 		&domain.RentalPlan{},
+		&domain.Rental{},
 	)
 
 	if err != nil {
