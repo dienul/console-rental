@@ -11,14 +11,17 @@ import (
 )
 
 type AuthService struct {
-	userRepo domain.UserRepository
+	userRepo   domain.UserRepository
+	jwtManager *auth.JWTManager
 }
 
 func NewAuthService(
 	userRepo domain.UserRepository,
+	jwtManager *auth.JWTManager,
 ) *AuthService {
 	return &AuthService{
-		userRepo: userRepo,
+		userRepo:   userRepo,
+		jwtManager: jwtManager,
 	}
 }
 
@@ -73,4 +76,50 @@ func (s *AuthService) Register(
 	}
 
 	return user, nil
+}
+
+func (s *AuthService) Login(
+	ctx context.Context,
+	email string,
+	password string,
+) (*domain.User, string, int64, error) {
+
+	email = strings.ToLower(strings.TrimSpace(email))
+
+	// Validate input
+	if email == "" || password == "" {
+		return nil, "", 0, domain.ErrInvalidUserInput
+	}
+
+	if len(password) > 72 {
+		return nil, "", 0, domain.ErrInvalidCredentials
+	}
+
+	// Find user by email
+	user, err := s.userRepo.FindByEmail(ctx, email)
+
+	if errors.Is(err, domain.ErrUserNotFound) {
+		return nil, "", 0, domain.ErrInvalidCredentials
+	}
+
+	if err != nil {
+		return nil, "", 0, err
+	}
+
+	// Verify password
+	if !auth.ComparePassword(user.Password, password) {
+		return nil, "", 0, domain.ErrInvalidCredentials
+	}
+
+	// Generate access token
+	token, err := s.jwtManager.GenerateToken(
+		user.ID,
+		user.Role,
+	)
+
+	if err != nil {
+		return nil, "", 0, err
+	}
+
+	return user, token, s.jwtManager.ExpiresIn(), nil
 }

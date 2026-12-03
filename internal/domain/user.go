@@ -26,6 +26,7 @@ var (
 	ErrUserNotFound       = errors.New("user not found")
 	ErrEmailAlreadyExists = errors.New("email already exists")
 	ErrInvalidUserInput   = errors.New("invalid user input")
+	ErrInvalidCredentials = errors.New("invalid credentials")
 )
 
 type UserRepository interface {

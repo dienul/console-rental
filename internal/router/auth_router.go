@@ -13,4 +13,5 @@ func registerAuthRoutes(
 	authGroup := group.Group("/auth")
 
 	authGroup.POST("/register", authHandler.Register)
+	authGroup.POST("/login", authHandler.Login)
 }

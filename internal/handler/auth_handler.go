@@ -95,3 +95,76 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		result,
 	)
 }
+
+func (h *AuthHandler) Login(c *gin.Context) {
+	var req dto.LoginRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	user, token, expiresIn, err := h.authService.Login(
+		c.Request.Context(),
+		req.Email,
+		req.Password,
+	)
+
+	if err != nil {
+		switch {
+		case errors.Is(err, domain.ErrInvalidCredentials):
+			response.Fail(
+				c,
+				http.StatusUnauthorized,
+				"Invalid email or password",
+				"INVALID_CREDENTIALS",
+				nil,
+			)
+
+		case errors.Is(err, domain.ErrInvalidUserInput):
+			response.Fail(
+				c,
+				http.StatusBadRequest,
+				"Validation failed",
+				"VALIDATION_ERROR",
+				nil,
+			)
+
+		default:
+			response.Fail(
+				c,
+				http.StatusInternalServerError,
+				"Internal server error",
+				"INTERNAL_SERVER_ERROR",
+				nil,
+			)
+		}
+
+		return
+	}
+
+	result := dto.LoginResponse{
+		AccessToken: token,
+		TokenType:   "Bearer",
+		ExpiresIn:   expiresIn,
+		User: dto.LoginUserResponse{
+			ID:    user.ID,
+			Name:  user.Name,
+			Email: user.Email,
+			Role:  user.Role,
+		},
+	}
+
+	response.Success(
+		c,
+		http.StatusOK,
+		"Login successful",
+		result,
+	)
+}

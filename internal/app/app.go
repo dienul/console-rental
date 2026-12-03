@@ -1,6 +1,7 @@
 package app
 
 import (
+	"game-console-rental/internal/auth"
 	"game-console-rental/internal/config"
 	"game-console-rental/internal/handler"
 	"game-console-rental/internal/repository"
@@ -45,11 +46,20 @@ func NewApp() (*App, error) {
 		return nil, err
 	}
 
+	// JWT Manager
+	jwtManager := auth.NewJWTManager(
+		cfg.JWTSecret,
+		cfg.JWTExpirationHours,
+	)
+
 	// Repository
 	userRepo := repository.NewUserRepository(db)
 
 	// Service
-	authService := service.NewAuthService(userRepo)
+	authService := service.NewAuthService(
+		userRepo,
+		jwtManager,
+	)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
