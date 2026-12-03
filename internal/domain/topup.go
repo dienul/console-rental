@@ -1,0 +1,28 @@
+package domain
+
+import "time"
+
+const (
+	TopupStatusPending  = "pending"
+	TopupStatusApproved = "approved"
+	TopupStatusRejected = "rejected"
+)
+
+type Topup struct {
+	ID                int64   `gorm:"primaryKey;autoIncrement"`
+	UserID            int64   `gorm:"not null;index:idx_topup_user_status"`
+	Amount            int64   `gorm:"not null;check:chk_topup_amount,amount BETWEEN 10000 AND 1000000"`
+	SenderName        string  `gorm:"type:varchar(100);not null"`
+	BankName          string  `gorm:"type:varchar(50);not null;index:idx_topup_transfer;uniqueIndex:idx_approved_transfer,where:status = 'approved'"`
+	TransferReference string  `gorm:"type:varchar(100);not null;index:idx_topup_transfer;uniqueIndex:idx_approved_transfer,where:status = 'approved'"`
+	Status            string  `gorm:"type:varchar(20);not null;default:pending;index:idx_topup_user_status;check:chk_topup_status,status IN ('pending','approved','rejected')"`
+	RejectionReason   *string `gorm:"type:text"`
+	VerifiedBy        *int64
+	VerifiedAt        *time.Time `gorm:"type:timestamptz"`
+	CreatedAt         time.Time  `gorm:"type:timestamptz;not null;default:now()"`
+	UpdatedAt         time.Time  `gorm:"type:timestamptz;not null;default:now()"`
+
+	User User `gorm:"foreignKey:UserID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+
+	VerifiedAdmin *User `gorm:"foreignKey:VerifiedBy;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+}
