@@ -13,9 +13,13 @@ const (
 )
 
 var (
-	ErrRAWGAPI           = errors.New("RAWG API error")
-	ErrInvalidCategory   = errors.New("invalid platform category")
-	ErrInvalidPagination = errors.New("invalid pagination")
+	ErrRAWGAPI                 = errors.New("RAWG API error")
+	ErrInvalidCategory         = errors.New("invalid platform category")
+	ErrInvalidPagination       = errors.New("invalid pagination")
+	ErrPlatformAlreadyImported = errors.New("platform already imported")
+	ErrRAWGPlatformNotFound    = errors.New("RAWG platform not found")
+	ErrUnsupportedPlatform     = errors.New("unsupported platform category")
+	ErrPlatformNotFound        = errors.New("platform not found")
 )
 
 type Platform struct {
@@ -30,5 +34,17 @@ type Platform struct {
 }
 
 type PlatformRepository interface {
-	GetImportedRAWGIDs(ctx context.Context) ([]int, error)
+	GetImportedRAWGIDs(
+		ctx context.Context,
+	) ([]int, error)
+
+	FindByRAWGID(
+		ctx context.Context,
+		rawgID int,
+	) (*Platform, error)
+
+	Create(
+		ctx context.Context,
+		platform *Platform,
+	) error
 }

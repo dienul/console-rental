@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"game-console-rental/internal/domain"
@@ -140,6 +141,66 @@ func (s *PlatformService) ExplorePlatforms(
 	}
 
 	return platforms[start:end], meta, nil
+}
+
+func (s *PlatformService) ImportPlatform(
+	ctx context.Context,
+	rawgID int,
+) (*domain.Platform, error) {
+
+	// 1. Check existing platform
+	_, err := s.platformRepo.FindByRAWGID(ctx, rawgID)
+
+	if err == nil {
+		return nil, domain.ErrPlatformAlreadyImported
+	}
+
+	if !errors.Is(err, domain.ErrPlatformNotFound) {
+		return nil, err
+	}
+
+	// 2. Retrieve platform metadata from RAWG
+	rawgData, err := s.rawgClient.GetParentPlatforms(ctx)
+
+	if err != nil {
+		return nil, domain.ErrRAWGAPI
+	}
+
+	// 3. Find requested platform
+	for _, parent := range rawgData.Results {
+		for _, item := range parent.Platforms {
+
+			if item.ID != rawgID {
+				continue
+			}
+
+			// 4. Validate platform category
+			if !isSupportedCategory(parent.Name) {
+				return nil, domain.ErrUnsupportedPlatform
+			}
+
+			// 5. Map RAWG data to domain entity
+			platform := &domain.Platform{
+				RawgPlatformID: item.ID,
+				Name:           item.Name,
+				Slug:           item.Slug,
+				Category:       parent.Name,
+				YearStart:      item.YearStart,
+			}
+
+			// 6. Save platform to database
+			if err := s.platformRepo.Create(
+				ctx,
+				platform,
+			); err != nil {
+				return nil, err
+			}
+
+			return platform, nil
+		}
+	}
+
+	return nil, domain.ErrRAWGPlatformNotFound
 }
 
 func isSupportedCategory(category string) bool {

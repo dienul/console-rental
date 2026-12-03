@@ -24,4 +24,9 @@ func registerPlatformRoutes(
 		"/rawg/platforms",
 		platformHandler.ExplorePlatforms,
 	)
+
+	adminGroup.POST(
+		"/platforms/import",
+		platformHandler.ImportPlatform,
+	)
 }

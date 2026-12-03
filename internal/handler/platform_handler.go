@@ -105,3 +105,101 @@ func (h *PlatformHandler) ExplorePlatforms(c *gin.Context) {
 		},
 	)
 }
+
+func (h *PlatformHandler) ImportPlatform(c *gin.Context) {
+
+	var req dto.ImportPlatformRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	platform, err := h.platformService.ImportPlatform(
+		c.Request.Context(),
+		req.RawgPlatformID,
+	)
+
+	if err != nil {
+
+		switch {
+		case errors.Is(err, domain.ErrPlatformAlreadyImported):
+
+			response.Fail(
+				c,
+				http.StatusConflict,
+				"Platform has already been imported",
+				"PLATFORM_ALREADY_IMPORTED",
+				map[string]any{
+					"rawg_platform_id": req.RawgPlatformID,
+				},
+			)
+
+		case errors.Is(err, domain.ErrRAWGPlatformNotFound):
+
+			response.Fail(
+				c,
+				http.StatusNotFound,
+				"RAWG platform not found",
+				"RAWG_PLATFORM_NOT_FOUND",
+				nil,
+			)
+
+		case errors.Is(err, domain.ErrUnsupportedPlatform):
+
+			response.Fail(
+				c,
+				http.StatusBadRequest,
+				"Unsupported platform category",
+				"UNSUPPORTED_PLATFORM_CATEGORY",
+				nil,
+			)
+
+		case errors.Is(err, domain.ErrRAWGAPI):
+
+			response.Fail(
+				c,
+				http.StatusBadGateway,
+				"Failed to retrieve RAWG platform",
+				"RAWG_API_ERROR",
+				nil,
+			)
+
+		default:
+
+			response.Fail(
+				c,
+				http.StatusInternalServerError,
+				"Internal server error",
+				"INTERNAL_SERVER_ERROR",
+				nil,
+			)
+		}
+
+		return
+	}
+
+	result := dto.PlatformResponse{
+		ID:             platform.ID,
+		RawgPlatformID: platform.RawgPlatformID,
+		Name:           platform.Name,
+		Slug:           platform.Slug,
+		Category:       platform.Category,
+		YearStart:      platform.YearStart,
+		CreatedAt:      platform.CreatedAt,
+		UpdatedAt:      platform.UpdatedAt,
+	}
+
+	response.Success(
+		c,
+		http.StatusCreated,
+		"Platform imported successfully",
+		result,
+	)
+}
