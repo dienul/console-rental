@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 type Console struct {
 	ID              int64     `gorm:"primaryKey;autoIncrement"`
@@ -12,4 +16,20 @@ type Console struct {
 	UpdatedAt       time.Time `gorm:"type:timestamptz;not null;default:now()"`
 
 	Platform Platform `gorm:"foreignKey:PlatformID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+}
+
+var (
+	ErrConsoleNotFound           = errors.New("console not found")
+	ErrSerialNumberAlreadyExists = errors.New("serial number already exists")
+	ErrInvalidConsoleInput       = errors.New("invalid console input")
+	ErrConsoleCurrentlyRented    = errors.New("console is currently rented")
+)
+
+type ConsoleRepository interface {
+	Create(ctx context.Context, console *Console) error
+
+	FindBySerialNumber(
+		ctx context.Context,
+		serialNumber string,
+	) (*Console, error)
 }

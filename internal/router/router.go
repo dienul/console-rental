@@ -13,6 +13,7 @@ func NewRouter(
 	authHandler *handler.AuthHandler,
 	userHandler *handler.UserHandler,
 	platformHandler *handler.PlatformHandler,
+	consoleHandler *handler.ConsoleHandler,
 	authMiddleware gin.HandlerFunc,
 	adminMiddleware gin.HandlerFunc,
 ) *gin.Engine {
@@ -44,6 +45,13 @@ func NewRouter(
 	registerPlatformRoutes(
 		api,
 		platformHandler,
+		authMiddleware,
+		adminMiddleware,
+	)
+
+	registerConsoleRoutes(
+		api,
+		consoleHandler,
 		authMiddleware,
 		adminMiddleware,
 	)

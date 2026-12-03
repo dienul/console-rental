@@ -68,6 +68,7 @@ func NewApp() (*App, error) {
 	// Repository
 	userRepo := repository.NewUserRepository(db)
 	platformRepo := repository.NewPlatformRepository(db)
+	consoleRepo := repository.NewConsoleRepository(db)
 
 	// Service
 	authService := service.NewAuthService(
@@ -79,17 +80,23 @@ func NewApp() (*App, error) {
 		platformRepo,
 		rawgClient,
 	)
+	consoleService := service.NewConsoleService(
+		consoleRepo,
+		platformRepo,
+	)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
 	userHandler := handler.NewUserHandler(userService)
 	platformHandler := handler.NewPlatformHandler(platformService)
+	consoleHandler := handler.NewConsoleHandler(consoleService)
 
 	// Router
 	r := router.NewRouter(
 		authHandler,
 		userHandler,
 		platformHandler,
+		consoleHandler,
 		authMiddleware,
 		adminMiddleware,
 	)
