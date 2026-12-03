@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type ConsoleRepository struct {
@@ -60,6 +61,68 @@ func (r *ConsoleRepository) FindBySerialNumber(
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, domain.ErrConsoleNotFound
 	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &console, nil
+}
+
+func (r *ConsoleRepository) Update(
+	ctx context.Context,
+	id int64,
+	serialNumber string,
+	securityDeposit int64,
+) (*domain.Console, error) {
+
+	var console domain.Console
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Find and lock console
+			err := tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&console, id).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrConsoleNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Check availability
+			if !console.Availability {
+				return domain.ErrConsoleCurrentlyRented
+			}
+
+			// 3. Update allowed fields
+			err = tx.Model(&console).
+				Where("availability = ?", true).
+				Updates(map[string]any{
+					"serial_number":    serialNumber,
+					"security_deposit": securityDeposit,
+				}).Error
+
+			if err != nil {
+				var pgErr *pgconn.PgError
+
+				if errors.As(err, &pgErr) &&
+					pgErr.Code == "23505" {
+					return domain.ErrSerialNumberAlreadyExists
+				}
+
+				return err
+			}
+
+			// 4. Retrieve updated console and platform
+			return tx.Preload("Platform").
+				First(&console, id).Error
+		},
+	)
 
 	if err != nil {
 		return nil, err

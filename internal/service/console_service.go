@@ -91,3 +91,33 @@ func (s *ConsoleService) CreateConsole(
 
 	return console, nil
 }
+
+func (s *ConsoleService) UpdateConsole(
+	ctx context.Context,
+	id int64,
+	serialNumber string,
+	securityDeposit int64,
+) (*domain.Console, error) {
+
+	// 1. Normalize serial number
+	serialNumber = strings.ToUpper(
+		strings.TrimSpace(serialNumber),
+	)
+
+	// 2. Validate input
+	if id <= 0 ||
+		serialNumber == "" ||
+		utf8.RuneCountInString(serialNumber) > 100 ||
+		securityDeposit <= 0 {
+
+		return nil, domain.ErrInvalidConsoleInput
+	}
+
+	// 3. Update console atomically
+	return s.consoleRepo.Update(
+		ctx,
+		id,
+		serialNumber,
+		securityDeposit,
+	)
+}

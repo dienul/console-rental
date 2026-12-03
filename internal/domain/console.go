@@ -26,10 +26,20 @@ var (
 )
 
 type ConsoleRepository interface {
-	Create(ctx context.Context, console *Console) error
+	Create(
+		ctx context.Context,
+		console *Console,
+	) error
 
 	FindBySerialNumber(
 		ctx context.Context,
 		serialNumber string,
+	) (*Console, error)
+
+	Update(
+		ctx context.Context,
+		id int64,
+		serialNumber string,
+		securityDeposit int64,
 	) (*Console, error)
 }

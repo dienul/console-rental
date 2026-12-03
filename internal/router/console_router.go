@@ -24,4 +24,9 @@ func registerConsoleRoutes(
 		"/consoles",
 		consoleHandler.CreateConsole,
 	)
+
+	adminGroup.PUT(
+		"/consoles/:id",
+		consoleHandler.UpdateConsole,
+	)
 }

@@ -23,3 +23,8 @@ type AdminConsoleResponse struct {
 	CreatedAt       time.Time               `json:"created_at"`
 	UpdatedAt       time.Time               `json:"updated_at"`
 }
+
+type UpdateConsoleRequest struct {
+	SerialNumber    string `json:"serial_number" binding:"required,max=100"`
+	SecurityDeposit int64  `json:"security_deposit" binding:"required,gt=0"`
+}
