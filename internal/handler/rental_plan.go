@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"game-console-rental/internal/domain"
 	"game-console-rental/internal/dto"
@@ -97,6 +98,152 @@ func (h *RentalPlanHandler) CreateRentalPlan(c *gin.Context) {
 		c,
 		http.StatusCreated,
 		"Rental plan created successfully",
+		toRentalPlanResponse(plan),
+	)
+}
+
+func handleRentalPlanUpdateError(
+	c *gin.Context,
+	err error,
+) {
+
+	switch {
+	case errors.Is(err, domain.ErrRentalPlanNotFound):
+
+		response.Fail(
+			c,
+			http.StatusNotFound,
+			"Rental plan not found",
+			"RENTAL_PLAN_NOT_FOUND",
+			nil,
+		)
+
+	case errors.Is(err, domain.ErrInvalidRentalPlanInput):
+
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+
+	default:
+
+		response.Fail(
+			c,
+			http.StatusInternalServerError,
+			"Internal server error",
+			"INTERNAL_SERVER_ERROR",
+			nil,
+		)
+	}
+}
+
+func (h *RentalPlanHandler) UpdateRentalPlanPrice(
+	c *gin.Context,
+) {
+
+	id, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || id <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid rental plan ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	var req dto.UpdateRentalPlanPriceRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	plan, err :=
+		h.rentalPlanService.UpdateRentalPlanPrice(
+			c.Request.Context(),
+			id,
+			req.Price,
+		)
+
+	if err != nil {
+		handleRentalPlanUpdateError(c, err)
+		return
+	}
+
+	response.Success(
+		c,
+		http.StatusOK,
+		"Rental plan price updated successfully",
+		toRentalPlanResponse(plan),
+	)
+}
+
+func (h *RentalPlanHandler) UpdateRentalPlanStatus(
+	c *gin.Context,
+) {
+
+	id, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || id <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid rental plan ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	var req dto.UpdateRentalPlanStatusRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	plan, err :=
+		h.rentalPlanService.UpdateRentalPlanStatus(
+			c.Request.Context(),
+			id,
+			*req.IsActive,
+		)
+
+	if err != nil {
+		handleRentalPlanUpdateError(c, err)
+		return
+	}
+
+	response.Success(
+		c,
+		http.StatusOK,
+		"Rental plan status updated successfully",
 		toRentalPlanResponse(plan),
 	)
 }

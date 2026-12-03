@@ -42,4 +42,16 @@ type RentalPlanRepository interface {
 		platformID int64,
 		durationDays int,
 	) (*RentalPlan, error)
+
+	UpdatePrice(
+		ctx context.Context,
+		id int64,
+		price int64,
+	) (*RentalPlan, error)
+
+	UpdateStatus(
+		ctx context.Context,
+		id int64,
+		isActive bool,
+	) (*RentalPlan, error)
 }

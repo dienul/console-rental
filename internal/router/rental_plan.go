@@ -24,4 +24,14 @@ func registerRentalPlanRoutes(
 		"/rental-plans",
 		rentalPlanHandler.CreateRentalPlan,
 	)
+
+	adminGroup.PUT(
+		"/rental-plans/:id",
+		rentalPlanHandler.UpdateRentalPlanPrice,
+	)
+
+	adminGroup.PATCH(
+		"/rental-plans/:id/status",
+		rentalPlanHandler.UpdateRentalPlanStatus,
+	)
 }

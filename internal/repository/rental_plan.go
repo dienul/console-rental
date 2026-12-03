@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type RentalPlanRepository struct {
@@ -73,4 +74,77 @@ func (r *RentalPlanRepository) FindByPlatformAndDuration(
 	}
 
 	return &plan, nil
+}
+
+func (r *RentalPlanRepository) updateFields(
+	ctx context.Context,
+	id int64,
+	fields map[string]any,
+) (*domain.RentalPlan, error) {
+
+	var plan domain.RentalPlan
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Find and lock rental plan
+			err := tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&plan, id).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrRentalPlanNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Update allowed fields
+			if err := tx.Model(&plan).
+				Updates(fields).Error; err != nil {
+				return err
+			}
+
+			// 3. Retrieve updated plan
+			return tx.Preload("Platform").
+				First(&plan, id).Error
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &plan, nil
+}
+
+func (r *RentalPlanRepository) UpdatePrice(
+	ctx context.Context,
+	id int64,
+	price int64,
+) (*domain.RentalPlan, error) {
+
+	return r.updateFields(
+		ctx,
+		id,
+		map[string]any{
+			"price": price,
+		},
+	)
+}
+
+func (r *RentalPlanRepository) UpdateStatus(
+	ctx context.Context,
+	id int64,
+	isActive bool,
+) (*domain.RentalPlan, error) {
+
+	return r.updateFields(
+		ctx,
+		id,
+		map[string]any{
+			"is_active": isActive,
+		},
+	)
 }

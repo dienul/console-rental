@@ -18,3 +18,11 @@ type RentalPlanResponse struct {
 	CreatedAt    time.Time               `json:"created_at"`
 	UpdatedAt    time.Time               `json:"updated_at"`
 }
+
+type UpdateRentalPlanPriceRequest struct {
+	Price int64 `json:"price" binding:"required,gt=0"`
+}
+
+type UpdateRentalPlanStatusRequest struct {
+	IsActive *bool `json:"is_active" binding:"required"`
+}

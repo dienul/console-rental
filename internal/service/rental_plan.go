@@ -89,6 +89,40 @@ func (s *RentalPlanService) CreateRentalPlan(
 	return plan, nil
 }
 
+func (s *RentalPlanService) UpdateRentalPlanPrice(
+	ctx context.Context,
+	id int64,
+	price int64,
+) (*domain.RentalPlan, error) {
+
+	if id <= 0 || price <= 0 {
+		return nil, domain.ErrInvalidRentalPlanInput
+	}
+
+	return s.rentalPlanRepo.UpdatePrice(
+		ctx,
+		id,
+		price,
+	)
+}
+
+func (s *RentalPlanService) UpdateRentalPlanStatus(
+	ctx context.Context,
+	id int64,
+	isActive bool,
+) (*domain.RentalPlan, error) {
+
+	if id <= 0 {
+		return nil, domain.ErrInvalidRentalPlanInput
+	}
+
+	return s.rentalPlanRepo.UpdateStatus(
+		ctx,
+		id,
+		isActive,
+	)
+}
+
 func getRentalPlanName(durationDays int) (string, error) {
 
 	switch durationDays {
