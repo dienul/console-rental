@@ -13,6 +13,20 @@ func registerConsoleRoutes(
 	adminMiddleware gin.HandlerFunc,
 ) {
 
+	// Public routes
+	consoleGroup := group.Group("/consoles")
+
+	consoleGroup.GET(
+		"",
+		consoleHandler.GetConsoles,
+	)
+
+	consoleGroup.GET(
+		"/:id",
+		consoleHandler.GetConsoleDetail,
+	)
+
+	// Admin routes
 	adminGroup := group.Group("/admin")
 
 	adminGroup.Use(

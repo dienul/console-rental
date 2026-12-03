@@ -18,6 +18,22 @@ type Console struct {
 	Platform Platform `gorm:"foreignKey:PlatformID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
 }
 
+type ConsoleFilter struct {
+	Search       string
+	PlatformID   int64
+	Category     string
+	Availability *bool
+	Sort         string
+	Order        string
+	Limit        int
+	Offset       int
+}
+
+type ConsoleWithPlans struct {
+	Console
+	RentalPlans []RentalPlan
+}
+
 var (
 	ErrConsoleNotFound           = errors.New("console not found")
 	ErrSerialNumberAlreadyExists = errors.New("serial number already exists")
@@ -42,4 +58,14 @@ type ConsoleRepository interface {
 		serialNumber string,
 		securityDeposit int64,
 	) (*Console, error)
+
+	FindAll(
+		ctx context.Context,
+		filter ConsoleFilter,
+	) ([]Console, int64, error)
+
+	FindByID(
+		ctx context.Context,
+		id int64,
+	) (*ConsoleWithPlans, error)
 }

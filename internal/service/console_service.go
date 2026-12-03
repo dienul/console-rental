@@ -3,6 +3,8 @@ package service
 import (
 	"context"
 	"errors"
+	"game-console-rental/internal/dto"
+	"game-console-rental/internal/pagination"
 	"strings"
 	"unicode/utf8"
 
@@ -120,4 +122,106 @@ func (s *ConsoleService) UpdateConsole(
 		serialNumber,
 		securityDeposit,
 	)
+}
+
+func (s *ConsoleService) GetConsoles(
+	ctx context.Context,
+	req dto.ListConsoleRequest,
+) ([]domain.Console, pagination.Result, error) {
+
+	params := pagination.Params{
+		Page:  req.Page,
+		Limit: req.Limit,
+	}
+
+	if !params.IsValid() {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	search := strings.TrimSpace(req.Search)
+
+	category := strings.ToLower(
+		strings.TrimSpace(req.Category),
+	)
+
+	switch category {
+	case "":
+		// No category filter
+
+	case "playstation":
+		category = domain.CategoryPlayStation
+
+	case "xbox":
+		category = domain.CategoryXbox
+
+	case "nintendo":
+		category = domain.CategoryNintendo
+
+	default:
+		return nil, pagination.Result{},
+			domain.ErrInvalidCategory
+	}
+
+	if req.PlatformID < 0 {
+		return nil, pagination.Result{},
+			domain.ErrInvalidConsoleInput
+	}
+
+	if req.Sort != "created_at" &&
+		req.Sort != "security_deposit" {
+
+		return nil, pagination.Result{},
+			domain.ErrInvalidSort
+	}
+
+	if req.Order != "asc" && req.Order != "desc" {
+		return nil, pagination.Result{},
+			domain.ErrInvalidOrder
+	}
+
+	// Prevent offset overflow
+	maxInt := int(^uint(0) >> 1)
+
+	if params.Page-1 > maxInt/params.Limit {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	filter := domain.ConsoleFilter{
+		Search:       search,
+		PlatformID:   req.PlatformID,
+		Category:     category,
+		Availability: req.Availability,
+		Sort:         req.Sort,
+		Order:        req.Order,
+		Limit:        params.Limit,
+		Offset:       params.Offset(),
+	}
+
+	consoles, totalItems, err :=
+		s.consoleRepo.FindAll(ctx, filter)
+
+	if err != nil {
+		return nil, pagination.Result{}, err
+	}
+
+	meta := pagination.NewResult(
+		params,
+		totalItems,
+	)
+
+	return consoles, meta, nil
+}
+
+func (s *ConsoleService) GetConsoleDetail(
+	ctx context.Context,
+	id int64,
+) (*domain.ConsoleWithPlans, error) {
+
+	if id <= 0 {
+		return nil, domain.ErrInvalidConsoleInput
+	}
+
+	return s.consoleRepo.FindByID(ctx, id)
 }
