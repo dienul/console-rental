@@ -36,7 +36,16 @@ var (
 	ErrInvalidTopupInput       = errors.New("invalid topup input")
 	ErrTopupAlreadyProcessed   = errors.New("topup already processed")
 	ErrTransferAlreadyCredited = errors.New("transfer already credited")
+	ErrInvalidTopupStatus      = errors.New("invalid topup status")
 )
+
+type CustomerTopupFilter struct {
+	UserID int64
+	Status string
+	Order  string
+	Limit  int
+	Offset int
+}
 
 const (
 	MinTopupAmount int64 = 10000
@@ -48,4 +57,15 @@ type TopupRepository interface {
 		ctx context.Context,
 		topup *Topup,
 	) error
+
+	FindAllByUserID(
+		ctx context.Context,
+		filter CustomerTopupFilter,
+	) ([]Topup, int64, error)
+
+	FindByIDAndUserID(
+		ctx context.Context,
+		id int64,
+		userID int64,
+	) (*Topup, error)
 }

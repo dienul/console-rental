@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"game-console-rental/internal/dto"
+	"game-console-rental/internal/pagination"
 	"strings"
 	"unicode/utf8"
 
@@ -87,4 +89,106 @@ func (s *TopupService) CreateTopup(
 	}
 
 	return topup, nil
+}
+
+func (s *TopupService) GetCustomerTopups(
+	ctx context.Context,
+	userID int64,
+	req dto.ListCustomerTopupRequest,
+) ([]domain.Topup, pagination.Result, error) {
+
+	// 1. Validate authenticated user ID
+	if userID <= 0 {
+		return nil, pagination.Result{},
+			domain.ErrInvalidTopupInput
+	}
+
+	// 2. Validate pagination
+	params := pagination.Params{
+		Page:  req.Page,
+		Limit: req.Limit,
+	}
+
+	if !params.IsValid() {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	// 3. Normalize status
+	status := strings.ToLower(
+		strings.TrimSpace(req.Status),
+	)
+
+	// 4. Validate status
+	switch status {
+	case "",
+		domain.TopupStatusPending,
+		domain.TopupStatusApproved,
+		domain.TopupStatusRejected:
+
+		// Valid status
+
+	default:
+		return nil, pagination.Result{},
+			domain.ErrInvalidTopupStatus
+	}
+
+	// 5. Validate sort order
+	if req.Order != "asc" && req.Order != "desc" {
+		return nil, pagination.Result{},
+			domain.ErrInvalidOrder
+	}
+
+	// 6. Prevent offset overflow
+	maxInt := int(^uint(0) >> 1)
+
+	if params.Page-1 > maxInt/params.Limit {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	// 7. Build filter
+	filter := domain.CustomerTopupFilter{
+		UserID: userID,
+		Status: status,
+		Order:  req.Order,
+		Limit:  params.Limit,
+		Offset: params.Offset(),
+	}
+
+	// 8. Retrieve customer topups
+	topups, totalItems, err :=
+		s.topupRepo.FindAllByUserID(
+			ctx,
+			filter,
+		)
+
+	if err != nil {
+		return nil, pagination.Result{}, err
+	}
+
+	// 9. Calculate pagination metadata
+	meta := pagination.NewResult(
+		params,
+		totalItems,
+	)
+
+	return topups, meta, nil
+}
+
+func (s *TopupService) GetCustomerTopupDetail(
+	ctx context.Context,
+	userID int64,
+	topupID int64,
+) (*domain.Topup, error) {
+
+	if userID <= 0 || topupID <= 0 {
+		return nil, domain.ErrInvalidTopupInput
+	}
+
+	return s.topupRepo.FindByIDAndUserID(
+		ctx,
+		topupID,
+		userID,
+	)
 }

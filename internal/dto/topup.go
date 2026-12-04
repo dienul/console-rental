@@ -22,3 +22,10 @@ type TopupResponse struct {
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`
 }
+
+type ListCustomerTopupRequest struct {
+	Status string `form:"status" binding:"omitempty,max=20"`
+	Page   int    `form:"page,default=1" binding:"min=1"`
+	Limit  int    `form:"limit,default=10" binding:"min=1,max=100"`
+	Order  string `form:"order,default=desc" binding:"oneof=asc desc"`
+}

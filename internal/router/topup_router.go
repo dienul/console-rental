@@ -24,4 +24,14 @@ func registerTopupRoutes(
 		"",
 		topupHandler.CreateTopup,
 	)
+
+	topupGroup.GET(
+		"",
+		topupHandler.GetCustomerTopups,
+	)
+
+	topupGroup.GET(
+		"/:id",
+		topupHandler.GetCustomerTopupDetail,
+	)
 }

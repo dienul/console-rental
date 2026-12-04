@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"game-console-rental/internal/domain"
 	"game-console-rental/internal/dto"
@@ -122,6 +123,203 @@ func (h *TopupHandler) CreateTopup(c *gin.Context) {
 		"Top up submitted successfully",
 		toTopupResponse(topup),
 	)
+}
+
+func (h *TopupHandler) GetCustomerTopups(
+	c *gin.Context,
+) {
+
+	// 1. Get authenticated user
+	userID, ok := getTopupAuthenticatedUserID(c)
+
+	if !ok {
+		return
+	}
+
+	// 2. Bind query parameters
+	var req dto.ListCustomerTopupRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 3. Execute service
+	topups, meta, err :=
+		h.topupService.GetCustomerTopups(
+			c.Request.Context(),
+			userID,
+			req,
+		)
+
+	if err != nil {
+		handleTopupReadError(c, err)
+		return
+	}
+
+	// 4. Map response
+	results := make([]dto.TopupResponse, 0)
+
+	for _, topup := range topups {
+		results = append(
+			results,
+			toTopupResponse(&topup),
+		)
+	}
+
+	// 5. Return paginated response
+	response.SuccessWithPagination(
+		c,
+		http.StatusOK,
+		"Top up history retrieved successfully",
+		results,
+		&response.PaginationMeta{
+			Page:       meta.Page,
+			Limit:      meta.Limit,
+			TotalItems: meta.TotalItems,
+			TotalPages: meta.TotalPages,
+		},
+	)
+}
+
+func (h *TopupHandler) GetCustomerTopupDetail(
+	c *gin.Context,
+) {
+
+	// 1. Get authenticated user
+	userID, ok := getTopupAuthenticatedUserID(c)
+
+	if !ok {
+		return
+	}
+
+	// 2. Parse topup ID
+	topupID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || topupID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid top up ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 3. Execute service
+	topup, err :=
+		h.topupService.GetCustomerTopupDetail(
+			c.Request.Context(),
+			userID,
+			topupID,
+		)
+
+	if err != nil {
+		handleTopupReadError(c, err)
+		return
+	}
+
+	// 4. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Top up retrieved successfully",
+		toTopupResponse(topup),
+	)
+}
+
+func getTopupAuthenticatedUserID(
+	c *gin.Context,
+) (int64, bool) {
+
+	value, exists := c.Get("user_id")
+
+	if !exists {
+		response.Fail(
+			c,
+			http.StatusUnauthorized,
+			"Unauthorized",
+			"UNAUTHORIZED",
+			nil,
+		)
+		return 0, false
+	}
+
+	userID, ok := value.(int64)
+
+	if !ok || userID <= 0 {
+		response.Fail(
+			c,
+			http.StatusUnauthorized,
+			"Invalid token",
+			"INVALID_TOKEN",
+			nil,
+		)
+		return 0, false
+	}
+
+	return userID, true
+}
+
+func handleTopupReadError(
+	c *gin.Context,
+	err error,
+) {
+
+	switch {
+	case errors.Is(err, domain.ErrTopupNotFound):
+
+		response.Fail(
+			c,
+			http.StatusNotFound,
+			"Top up not found",
+			"TOPUP_NOT_FOUND",
+			nil,
+		)
+
+	case errors.Is(err, domain.ErrInvalidTopupStatus):
+
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid top up status",
+			"VALIDATION_ERROR",
+			nil,
+		)
+
+	case errors.Is(err, domain.ErrInvalidTopupInput),
+		errors.Is(err, domain.ErrInvalidPagination),
+		errors.Is(err, domain.ErrInvalidOrder):
+
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+
+	default:
+
+		response.Fail(
+			c,
+			http.StatusInternalServerError,
+			"Internal server error",
+			"INTERNAL_SERVER_ERROR",
+			nil,
+		)
+	}
 }
 
 func toTopupResponse(
