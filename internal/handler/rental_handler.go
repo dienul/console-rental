@@ -220,6 +220,135 @@ func (h *RentalHandler) GetCustomerRentalDetail(
 	)
 }
 
+func toAdminRentalResponse(
+	rental *domain.Rental,
+	now time.Time,
+) dto.AdminRentalResponse {
+
+	base := toRentalResponse(rental, now)
+
+	return dto.AdminRentalResponse{
+		RentalResponse: base,
+
+		Console: dto.AdminRentalConsoleResponse{
+			RentalConsoleResponse: base.Console,
+			SerialNumber:          rental.Console.SerialNumber,
+		},
+
+		Customer: dto.RentalCustomerResponse{
+			ID:    rental.User.ID,
+			Name:  rental.User.Name,
+			Email: rental.User.Email,
+		},
+
+		ReturnedBy: rental.ReturnedBy,
+	}
+}
+
+func (h *RentalHandler) GetAdminRentals(
+	c *gin.Context,
+) {
+
+	// 1. Bind query parameters
+	var req dto.ListAdminRentalRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 2. Capture current time
+	now := time.Now().UTC()
+
+	// 3. Execute service
+	rentals, meta, err :=
+		h.rentalService.GetAdminRentals(
+			c.Request.Context(),
+			req,
+			now,
+		)
+
+	if err != nil {
+		handleRentalError(c, err)
+		return
+	}
+
+	// 4. Map admin responses
+	results := make([]dto.AdminRentalResponse, 0)
+
+	for _, rental := range rentals {
+		results = append(
+			results,
+			toAdminRentalResponse(&rental, now),
+		)
+	}
+
+	// 5. Return paginated response
+	response.SuccessWithPagination(
+		c,
+		http.StatusOK,
+		"Rentals retrieved successfully",
+		results,
+		&response.PaginationMeta{
+			Page:       meta.Page,
+			Limit:      meta.Limit,
+			TotalItems: meta.TotalItems,
+			TotalPages: meta.TotalPages,
+		},
+	)
+}
+
+func (h *RentalHandler) GetAdminRentalDetail(
+	c *gin.Context,
+) {
+
+	// 1. Parse rental ID
+	rentalID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || rentalID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid rental ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 2. Execute service
+	rental, err :=
+		h.rentalService.GetAdminRentalDetail(
+			c.Request.Context(),
+			rentalID,
+		)
+
+	if err != nil {
+		handleRentalError(c, err)
+		return
+	}
+
+	// 3. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Rental retrieved successfully",
+		toAdminRentalResponse(
+			rental,
+			time.Now().UTC(),
+		),
+	)
+}
 func handleRentalError(
 	c *gin.Context,
 	err error,

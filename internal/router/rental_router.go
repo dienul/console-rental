@@ -11,8 +11,10 @@ func registerRentalRoutes(
 	rentalHandler *handler.RentalHandler,
 	authMiddleware gin.HandlerFunc,
 	customerMiddleware gin.HandlerFunc,
+	adminMiddleware gin.HandlerFunc,
 ) {
 
+	// Customer routes
 	rentalGroup := group.Group("/rentals")
 
 	rentalGroup.Use(
@@ -33,5 +35,23 @@ func registerRentalRoutes(
 	rentalGroup.GET(
 		"/:id",
 		rentalHandler.GetCustomerRentalDetail,
+	)
+
+	// Admin routes
+	adminGroup := group.Group("/admin/rentals")
+
+	adminGroup.Use(
+		authMiddleware,
+		adminMiddleware,
+	)
+
+	adminGroup.GET(
+		"",
+		rentalHandler.GetAdminRentals,
+	)
+
+	adminGroup.GET(
+		"/:id",
+		rentalHandler.GetAdminRentalDetail,
 	)
 }

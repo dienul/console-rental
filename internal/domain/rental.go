@@ -93,6 +93,16 @@ type CustomerRentalFilter struct {
 	Now        time.Time
 }
 
+type AdminRentalFilter struct {
+	Search     string
+	PlatformID int64
+	Status     string
+	Order      string
+	Limit      int
+	Offset     int
+	Now        time.Time
+}
+
 type RentalRepository interface {
 	Create(
 		ctx context.Context,
@@ -110,5 +120,15 @@ type RentalRepository interface {
 		ctx context.Context,
 		rentalID int64,
 		userID int64,
+	) (*Rental, error)
+
+	FindAll(
+		ctx context.Context,
+		filter AdminRentalFilter,
+	) ([]Rental, int64, error)
+
+	FindByID(
+		ctx context.Context,
+		rentalID int64,
 	) (*Rental, error)
 }

@@ -80,6 +80,7 @@ func NewRouter(
 		rentalHandler,
 		authMiddleware,
 		customerMiddleware,
+		adminMiddleware,
 	)
 
 	return r

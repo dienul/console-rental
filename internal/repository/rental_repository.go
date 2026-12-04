@@ -346,6 +346,131 @@ func (r *RentalRepository) FindByIDAndUserID(
 	return &rental, nil
 }
 
+func applyAdminRentalFilters(
+	query *gorm.DB,
+	filter domain.AdminRentalFilter,
+) *gorm.DB {
+
+	// 1. Apply platform filter
+	if filter.PlatformID > 0 {
+		query = query.Where(
+			"consoles.platform_id = ?",
+			filter.PlatformID,
+		)
+	}
+
+	// 2. Apply search filter
+	if filter.Search != "" {
+
+		search := "%" + filter.Search + "%"
+
+		query = query.Where(
+			`(
+				users.name ILIKE ?
+				OR users.email ILIKE ?
+				OR platforms.name ILIKE ?
+				OR consoles.serial_number ILIKE ?
+			)`,
+			search,
+			search,
+			search,
+			search,
+		)
+	}
+
+	// 3. Apply computed status filter
+	return applyRentalStatusFilter(
+		query,
+		filter.Status,
+		filter.Now,
+	)
+}
+
+func (r *RentalRepository) FindAll(
+	ctx context.Context,
+	filter domain.AdminRentalFilter,
+) ([]domain.Rental, int64, error) {
+
+	rentals := make([]domain.Rental, 0)
+	var totalItems int64
+
+	// 1. Build base query
+	query := r.db.WithContext(ctx).
+		Model(&domain.Rental{}).
+		Joins(`
+			JOIN users
+			ON users.id = rentals.user_id
+		`).
+		Joins(`
+			JOIN consoles
+			ON consoles.id = rentals.console_id
+		`).
+		Joins(`
+			JOIN platforms
+			ON platforms.id = consoles.platform_id
+		`)
+
+	// 2. Apply filters
+	query = applyAdminRentalFilters(
+		query,
+		filter,
+	)
+
+	// 3. Count matching records
+	if err := query.Count(&totalItems).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 4. Load associations
+	query = preloadAdminRentalAssociations(query)
+
+	// 5. Retrieve paginated records
+	err := query.
+		Select("rentals.*").
+		Order(clause.OrderByColumn{
+			Column: clause.Column{
+				Table: "rentals",
+				Name:  "created_at",
+			},
+			Desc: filter.Order == "desc",
+		}).
+		Order("rentals.id DESC").
+		Limit(filter.Limit).
+		Offset(filter.Offset).
+		Find(&rentals).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return rentals, totalItems, nil
+}
+
+func (r *RentalRepository) FindByID(
+	ctx context.Context,
+	rentalID int64,
+) (*domain.Rental, error) {
+
+	var rental domain.Rental
+
+	query := preloadAdminRentalAssociations(
+		r.db.WithContext(ctx),
+	)
+
+	err := query.
+		First(&rental, rentalID).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrRentalNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &rental, nil
+}
+
 func applyRentalStatusFilter(
 	query *gorm.DB,
 	status string,
@@ -389,4 +514,14 @@ func preloadRentalAssociations(
 		Preload("Console").
 		Preload("Console.Platform").
 		Preload("RentalPlan")
+}
+
+func preloadAdminRentalAssociations(
+	query *gorm.DB,
+) *gorm.DB {
+
+	return preloadRentalAssociations(query).
+		Preload("User", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id", "name", "email")
+		})
 }

@@ -54,3 +54,30 @@ type RentalResponse struct {
 	CreatedAt       time.Time                  `json:"created_at"`
 	UpdatedAt       time.Time                  `json:"updated_at"`
 }
+
+type ListAdminRentalRequest struct {
+	Search     string `form:"search" binding:"omitempty,max=255"`
+	Status     string `form:"status" binding:"omitempty,max=20"`
+	PlatformID int64  `form:"platform_id" binding:"omitempty,gt=0"`
+	Page       int    `form:"page,default=1" binding:"min=1"`
+	Limit      int    `form:"limit,default=10" binding:"min=1,max=100"`
+	Order      string `form:"order,default=desc" binding:"oneof=asc desc"`
+}
+
+type RentalCustomerResponse struct {
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+type AdminRentalConsoleResponse struct {
+	RentalConsoleResponse
+	SerialNumber string `json:"serial_number"`
+}
+
+type AdminRentalResponse struct {
+	RentalResponse
+	Console    AdminRentalConsoleResponse `json:"console"`
+	Customer   RentalCustomerResponse     `json:"customer"`
+	ReturnedBy *int64                     `json:"returned_by"`
+}

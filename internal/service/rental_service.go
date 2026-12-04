@@ -146,3 +146,104 @@ func (s *RentalService) GetCustomerRentalDetail(
 		userID,
 	)
 }
+
+func (s *RentalService) GetAdminRentals(
+	ctx context.Context,
+	req dto.ListAdminRentalRequest,
+	now time.Time,
+) ([]domain.Rental, pagination.Result, error) {
+
+	// 1. Validate platform ID
+	if req.PlatformID < 0 {
+		return nil, pagination.Result{},
+			domain.ErrInvalidRentalInput
+	}
+
+	// 2. Validate pagination
+	params := pagination.Params{
+		Page:  req.Page,
+		Limit: req.Limit,
+	}
+
+	if !params.IsValid() {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	// 3. Normalize input
+	search := strings.TrimSpace(req.Search)
+
+	status := strings.ToLower(
+		strings.TrimSpace(req.Status),
+	)
+
+	// 4. Validate status
+	switch status {
+	case "",
+		domain.RentalStatusRented,
+		domain.RentalStatusOverdue,
+		domain.RentalStatusReturned:
+
+		// Valid status
+
+	default:
+		return nil, pagination.Result{},
+			domain.ErrInvalidRentalStatus
+	}
+
+	// 5. Validate sort order
+	if req.Order != "asc" && req.Order != "desc" {
+		return nil, pagination.Result{},
+			domain.ErrInvalidOrder
+	}
+
+	// 6. Prevent offset overflow
+	maxInt := int(^uint(0) >> 1)
+
+	if params.Page-1 > maxInt/params.Limit {
+		return nil, pagination.Result{},
+			domain.ErrInvalidPagination
+	}
+
+	// 7. Build repository filter
+	filter := domain.AdminRentalFilter{
+		Search:     search,
+		PlatformID: req.PlatformID,
+		Status:     status,
+		Order:      req.Order,
+		Limit:      params.Limit,
+		Offset:     params.Offset(),
+		Now:        now,
+	}
+
+	// 8. Retrieve rental records
+	rentals, totalItems, err :=
+		s.rentalRepo.FindAll(ctx, filter)
+
+	if err != nil {
+		return nil, pagination.Result{}, err
+	}
+
+	// 9. Calculate pagination metadata
+	meta := pagination.NewResult(
+		params,
+		totalItems,
+	)
+
+	return rentals, meta, nil
+}
+
+func (s *RentalService) GetAdminRentalDetail(
+	ctx context.Context,
+	rentalID int64,
+) (*domain.Rental, error) {
+
+	if rentalID <= 0 {
+		return nil, domain.ErrInvalidRentalInput
+	}
+
+	return s.rentalRepo.FindByID(
+		ctx,
+		rentalID,
+	)
+}
