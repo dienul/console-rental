@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 const (
 	TopupStatusPending  = "pending"
@@ -25,4 +29,23 @@ type Topup struct {
 	User User `gorm:"foreignKey:UserID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
 
 	VerifiedAdmin *User `gorm:"foreignKey:VerifiedBy;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+}
+
+var (
+	ErrTopupNotFound           = errors.New("topup not found")
+	ErrInvalidTopupInput       = errors.New("invalid topup input")
+	ErrTopupAlreadyProcessed   = errors.New("topup already processed")
+	ErrTransferAlreadyCredited = errors.New("transfer already credited")
+)
+
+const (
+	MinTopupAmount int64 = 10000
+	MaxTopupAmount int64 = 1000000
+)
+
+type TopupRepository interface {
+	Create(
+		ctx context.Context,
+		topup *Topup,
+	) error
 }

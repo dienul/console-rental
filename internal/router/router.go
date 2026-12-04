@@ -15,8 +15,10 @@ func NewRouter(
 	platformHandler *handler.PlatformHandler,
 	consoleHandler *handler.ConsoleHandler,
 	rentalPlanHandler *handler.RentalPlanHandler,
+	topupHandler *handler.TopupHandler,
 	authMiddleware gin.HandlerFunc,
 	adminMiddleware gin.HandlerFunc,
+	customerMiddleware gin.HandlerFunc,
 ) *gin.Engine {
 
 	r := gin.Default()
@@ -62,6 +64,13 @@ func NewRouter(
 		rentalPlanHandler,
 		authMiddleware,
 		adminMiddleware,
+	)
+
+	registerTopupRoutes(
+		api,
+		topupHandler,
+		authMiddleware,
+		customerMiddleware,
 	)
 
 	return r

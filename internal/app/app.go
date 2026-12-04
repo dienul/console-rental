@@ -64,12 +64,14 @@ func NewApp() (*App, error) {
 	// Authentication Middleware
 	authMiddleware := middleware.Authenticate(jwtManager)
 	adminMiddleware := middleware.RequireRole(domain.RoleAdmin)
+	customerMiddleware := middleware.RequireRole(domain.RoleCustomer)
 
 	// Repository
 	userRepo := repository.NewUserRepository(db)
 	platformRepo := repository.NewPlatformRepository(db)
 	consoleRepo := repository.NewConsoleRepository(db)
 	rentalPlanRepo := repository.NewRentalPlanRepository(db)
+	topupRepo := repository.NewTopupRepository(db)
 
 	// Service
 	authService := service.NewAuthService(
@@ -89,6 +91,10 @@ func NewApp() (*App, error) {
 		rentalPlanRepo,
 		platformRepo,
 	)
+	topupService := service.NewTopupService(
+		topupRepo,
+		userRepo,
+	)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
@@ -96,6 +102,7 @@ func NewApp() (*App, error) {
 	platformHandler := handler.NewPlatformHandler(platformService)
 	consoleHandler := handler.NewConsoleHandler(consoleService)
 	rentalPlanHandler := handler.NewRentalPlanHandler(rentalPlanService)
+	topupHandler := handler.NewTopupHandler(topupService)
 
 	// Router
 	r := router.NewRouter(
@@ -104,8 +111,10 @@ func NewApp() (*App, error) {
 		platformHandler,
 		consoleHandler,
 		rentalPlanHandler,
+		topupHandler,
 		authMiddleware,
 		adminMiddleware,
+		customerMiddleware,
 	)
 
 	return &App{
