@@ -272,6 +272,104 @@ func getTopupAuthenticatedUserID(
 	return userID, true
 }
 
+func (h *TopupHandler) GetAdminTopups(
+	c *gin.Context,
+) {
+
+	// 1. Bind query parameters
+	var req dto.ListAdminTopupRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 2. Execute service
+	topups, meta, err :=
+		h.topupService.GetAdminTopups(
+			c.Request.Context(),
+			req,
+		)
+
+	if err != nil {
+		handleTopupReadError(c, err)
+		return
+	}
+
+	// 3. Map admin response
+	results := make([]dto.AdminTopupResponse, 0)
+
+	for _, topup := range topups {
+		results = append(
+			results,
+			toAdminTopupResponse(&topup),
+		)
+	}
+
+	// 4. Return paginated response
+	response.SuccessWithPagination(
+		c,
+		http.StatusOK,
+		"Top ups retrieved successfully",
+		results,
+		&response.PaginationMeta{
+			Page:       meta.Page,
+			Limit:      meta.Limit,
+			TotalItems: meta.TotalItems,
+			TotalPages: meta.TotalPages,
+		},
+	)
+}
+
+func (h *TopupHandler) GetAdminTopupDetail(
+	c *gin.Context,
+) {
+
+	// 1. Parse topup ID
+	topupID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || topupID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid top up ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 2. Execute service
+	topup, err :=
+		h.topupService.GetAdminTopupDetail(
+			c.Request.Context(),
+			topupID,
+		)
+
+	if err != nil {
+		handleTopupReadError(c, err)
+		return
+	}
+
+	// 3. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Top up retrieved successfully",
+		toAdminTopupResponse(topup),
+	)
+}
+
 func handleTopupReadError(
 	c *gin.Context,
 	err error,
@@ -338,5 +436,19 @@ func toTopupResponse(
 		VerifiedAt:        topup.VerifiedAt,
 		CreatedAt:         topup.CreatedAt,
 		UpdatedAt:         topup.UpdatedAt,
+	}
+}
+
+func toAdminTopupResponse(
+	topup *domain.Topup,
+) dto.AdminTopupResponse {
+
+	return dto.AdminTopupResponse{
+		TopupResponse: toTopupResponse(topup),
+		Customer: dto.TopupCustomerResponse{
+			ID:    topup.User.ID,
+			Name:  topup.User.Name,
+			Email: topup.User.Email,
+		},
 	}
 }

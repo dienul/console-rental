@@ -29,3 +29,22 @@ type ListCustomerTopupRequest struct {
 	Limit  int    `form:"limit,default=10" binding:"min=1,max=100"`
 	Order  string `form:"order,default=desc" binding:"oneof=asc desc"`
 }
+
+type ListAdminTopupRequest struct {
+	Search string `form:"search" binding:"omitempty,max=255"`
+	Status string `form:"status" binding:"omitempty,max=20"`
+	Page   int    `form:"page,default=1" binding:"min=1"`
+	Limit  int    `form:"limit,default=10" binding:"min=1,max=100"`
+	Order  string `form:"order,default=desc" binding:"oneof=asc desc"`
+}
+
+type TopupCustomerResponse struct {
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+type AdminTopupResponse struct {
+	TopupResponse
+	Customer TopupCustomerResponse `json:"customer"`
+}

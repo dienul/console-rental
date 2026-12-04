@@ -11,8 +11,10 @@ func registerTopupRoutes(
 	topupHandler *handler.TopupHandler,
 	authMiddleware gin.HandlerFunc,
 	customerMiddleware gin.HandlerFunc,
+	adminMiddleware gin.HandlerFunc,
 ) {
 
+	// Customer routes
 	topupGroup := group.Group("/topups")
 
 	topupGroup.Use(
@@ -33,5 +35,23 @@ func registerTopupRoutes(
 	topupGroup.GET(
 		"/:id",
 		topupHandler.GetCustomerTopupDetail,
+	)
+
+	// Admin routes
+	adminGroup := group.Group("/admin/topups")
+
+	adminGroup.Use(
+		authMiddleware,
+		adminMiddleware,
+	)
+
+	adminGroup.GET(
+		"",
+		topupHandler.GetAdminTopups,
+	)
+
+	adminGroup.GET(
+		"/:id",
+		topupHandler.GetAdminTopupDetail,
 	)
 }

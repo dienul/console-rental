@@ -39,6 +39,19 @@ var (
 	ErrInvalidTopupStatus      = errors.New("invalid topup status")
 )
 
+const (
+	MinTopupAmount int64 = 10000
+	MaxTopupAmount int64 = 1000000
+)
+
+type AdminTopupFilter struct {
+	Search string
+	Status string
+	Order  string
+	Limit  int
+	Offset int
+}
+
 type CustomerTopupFilter struct {
 	UserID int64
 	Status string
@@ -46,11 +59,6 @@ type CustomerTopupFilter struct {
 	Limit  int
 	Offset int
 }
-
-const (
-	MinTopupAmount int64 = 10000
-	MaxTopupAmount int64 = 1000000
-)
 
 type TopupRepository interface {
 	Create(
@@ -67,5 +75,15 @@ type TopupRepository interface {
 		ctx context.Context,
 		id int64,
 		userID int64,
+	) (*Topup, error)
+
+	FindAll(
+		ctx context.Context,
+		filter AdminTopupFilter,
+	) ([]Topup, int64, error)
+
+	FindByID(
+		ctx context.Context,
+		id int64,
 	) (*Topup, error)
 }

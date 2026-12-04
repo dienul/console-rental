@@ -71,6 +71,7 @@ func NewRouter(
 		topupHandler,
 		authMiddleware,
 		customerMiddleware,
+		adminMiddleware,
 	)
 
 	return r

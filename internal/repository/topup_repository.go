@@ -106,3 +106,110 @@ func (r *TopupRepository) FindByIDAndUserID(
 
 	return &topup, nil
 }
+
+func applyAdminTopupFilters(
+	query *gorm.DB,
+	filter domain.AdminTopupFilter,
+) *gorm.DB {
+
+	if filter.Status != "" {
+		query = query.Where(
+			"topups.status = ?",
+			filter.Status,
+		)
+	}
+
+	if filter.Search != "" {
+
+		search := "%" + filter.Search + "%"
+
+		query = query.Where(
+			`(
+				users.name ILIKE ?
+				OR users.email ILIKE ?
+				OR topups.transfer_reference ILIKE ?
+			)`,
+			search,
+			search,
+			search,
+		)
+	}
+
+	return query
+}
+
+func (r *TopupRepository) FindAll(
+	ctx context.Context,
+	filter domain.AdminTopupFilter,
+) ([]domain.Topup, int64, error) {
+
+	topups := make([]domain.Topup, 0)
+	var totalItems int64
+
+	// 1. Build base query
+	query := r.db.WithContext(ctx).
+		Model(&domain.Topup{}).
+		Joins(`
+			JOIN users
+			ON users.id = topups.user_id
+		`)
+
+	// 2. Apply filters
+	query = applyAdminTopupFilters(
+		query,
+		filter,
+	)
+
+	// 3. Count matching records
+	if err := query.Count(&totalItems).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 4. Retrieve paginated data
+	err := query.
+		Select("topups.*").
+		Preload("User", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id", "name", "email")
+		}).
+		Order(clause.OrderByColumn{
+			Column: clause.Column{
+				Table: "topups",
+				Name:  "created_at",
+			},
+			Desc: filter.Order == "desc",
+		}).
+		Order("topups.id DESC").
+		Limit(filter.Limit).
+		Offset(filter.Offset).
+		Find(&topups).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return topups, totalItems, nil
+}
+
+func (r *TopupRepository) FindByID(
+	ctx context.Context,
+	id int64,
+) (*domain.Topup, error) {
+
+	var topup domain.Topup
+
+	err := r.db.WithContext(ctx).
+		Preload("User", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id", "name", "email")
+		}).
+		First(&topup, id).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrTopupNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &topup, nil
+}
