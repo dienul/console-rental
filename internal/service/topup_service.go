@@ -284,3 +284,45 @@ func (s *TopupService) GetAdminTopupDetail(
 		topupID,
 	)
 }
+
+func (s *TopupService) ApproveTopup(
+	ctx context.Context,
+	topupID int64,
+	adminID int64,
+) (*domain.Topup, error) {
+
+	if topupID <= 0 || adminID <= 0 {
+		return nil, domain.ErrInvalidTopupInput
+	}
+
+	return s.topupRepo.Approve(
+		ctx,
+		topupID,
+		adminID,
+	)
+}
+
+func (s *TopupService) RejectTopup(
+	ctx context.Context,
+	topupID int64,
+	adminID int64,
+	reason string,
+) (*domain.Topup, error) {
+
+	reason = strings.TrimSpace(reason)
+
+	if topupID <= 0 ||
+		adminID <= 0 ||
+		reason == "" ||
+		utf8.RuneCountInString(reason) > 500 {
+
+		return nil, domain.ErrInvalidTopupInput
+	}
+
+	return s.topupRepo.Reject(
+		ctx,
+		topupID,
+		adminID,
+		reason,
+	)
+}

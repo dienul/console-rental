@@ -22,20 +22,9 @@ func registerTopupRoutes(
 		customerMiddleware,
 	)
 
-	topupGroup.POST(
-		"",
-		topupHandler.CreateTopup,
-	)
-
-	topupGroup.GET(
-		"",
-		topupHandler.GetCustomerTopups,
-	)
-
-	topupGroup.GET(
-		"/:id",
-		topupHandler.GetCustomerTopupDetail,
-	)
+	topupGroup.POST("", topupHandler.CreateTopup)
+	topupGroup.GET("", topupHandler.GetCustomerTopups)
+	topupGroup.GET("/:id", topupHandler.GetCustomerTopupDetail)
 
 	// Admin routes
 	adminGroup := group.Group("/admin/topups")
@@ -45,13 +34,8 @@ func registerTopupRoutes(
 		adminMiddleware,
 	)
 
-	adminGroup.GET(
-		"",
-		topupHandler.GetAdminTopups,
-	)
-
-	adminGroup.GET(
-		"/:id",
-		topupHandler.GetAdminTopupDetail,
-	)
+	adminGroup.GET("", topupHandler.GetAdminTopups)
+	adminGroup.GET("/:id", topupHandler.GetAdminTopupDetail)
+	adminGroup.PATCH("/:id/approve", topupHandler.ApproveTopup)
+	adminGroup.PATCH("/:id/reject", topupHandler.RejectTopup)
 }

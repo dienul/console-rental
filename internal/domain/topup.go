@@ -86,4 +86,17 @@ type TopupRepository interface {
 		ctx context.Context,
 		id int64,
 	) (*Topup, error)
+
+	Approve(
+		ctx context.Context,
+		topupID int64,
+		adminID int64,
+	) (*Topup, error)
+
+	Reject(
+		ctx context.Context,
+		topupID int64,
+		adminID int64,
+		reason string,
+	) (*Topup, error)
 }

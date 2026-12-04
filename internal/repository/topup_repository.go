@@ -3,9 +3,11 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"game-console-rental/internal/domain"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -212,4 +214,192 @@ func (r *TopupRepository) FindByID(
 	}
 
 	return &topup, nil
+}
+
+func lockPendingTopup(
+	tx *gorm.DB,
+	topupID int64,
+) (*domain.Topup, error) {
+
+	var topup domain.Topup
+
+	err := tx.Clauses(clause.Locking{
+		Strength: "UPDATE",
+	}).First(&topup, topupID).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrTopupNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	if topup.Status != domain.TopupStatusPending {
+		return nil, domain.ErrTopupAlreadyProcessed
+	}
+
+	return &topup, nil
+}
+
+func (r *TopupRepository) Approve(
+	ctx context.Context,
+	topupID int64,
+	adminID int64,
+) (*domain.Topup, error) {
+
+	var result domain.Topup
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Lock and validate pending topup
+			topup, err := lockPendingTopup(tx, topupID)
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Lock customer record
+			var user domain.User
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&user, topup.UserID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrUserNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 3. Update topup status
+			now := time.Now().UTC()
+
+			update := tx.Model(&domain.Topup{}).
+				Where(
+					"id = ? AND status = ?",
+					topup.ID,
+					domain.TopupStatusPending,
+				).
+				Updates(map[string]any{
+					"status":           domain.TopupStatusApproved,
+					"verified_by":      adminID,
+					"verified_at":      now,
+					"rejection_reason": nil,
+				})
+
+			if update.Error != nil {
+				var pgErr *pgconn.PgError
+
+				if errors.As(update.Error, &pgErr) &&
+					pgErr.Code == "23505" &&
+					pgErr.ConstraintName == "idx_approved_transfer" {
+
+					return domain.ErrTransferAlreadyCredited
+				}
+
+				return update.Error
+			}
+
+			if update.RowsAffected != 1 {
+				return domain.ErrTopupAlreadyProcessed
+			}
+
+			// 4. Increase customer balance atomically
+			balanceUpdate := tx.Model(&domain.User{}).
+				Where("id = ?", user.ID).
+				Update(
+					"deposit_amount",
+					gorm.Expr(
+						"deposit_amount + ?",
+						topup.Amount,
+					),
+				)
+
+			if balanceUpdate.Error != nil {
+				return balanceUpdate.Error
+			}
+
+			if balanceUpdate.RowsAffected != 1 {
+				return domain.ErrUserNotFound
+			}
+
+			// 5. Retrieve updated topup
+			return tx.Preload(
+				"User",
+				func(db *gorm.DB) *gorm.DB {
+					return db.Select("id", "name", "email")
+				},
+			).First(&result, topup.ID).Error
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}
+
+func (r *TopupRepository) Reject(
+	ctx context.Context,
+	topupID int64,
+	adminID int64,
+	reason string,
+) (*domain.Topup, error) {
+
+	var result domain.Topup
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Lock and validate pending topup
+			topup, err := lockPendingTopup(tx, topupID)
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Update status
+			now := time.Now().UTC()
+
+			update := tx.Model(&domain.Topup{}).
+				Where(
+					"id = ? AND status = ?",
+					topup.ID,
+					domain.TopupStatusPending,
+				).
+				Updates(map[string]any{
+					"status":           domain.TopupStatusRejected,
+					"verified_by":      adminID,
+					"verified_at":      now,
+					"rejection_reason": reason,
+				})
+
+			if update.Error != nil {
+				return update.Error
+			}
+
+			if update.RowsAffected != 1 {
+				return domain.ErrTopupAlreadyProcessed
+			}
+
+			// 3. Retrieve updated topup
+			return tx.Preload(
+				"User",
+				func(db *gorm.DB) *gorm.DB {
+					return db.Select("id", "name", "email")
+				},
+			).First(&result, topup.ID).Error
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
 }

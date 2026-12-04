@@ -48,3 +48,7 @@ type AdminTopupResponse struct {
 	TopupResponse
 	Customer TopupCustomerResponse `json:"customer"`
 }
+
+type RejectTopupRequest struct {
+	RejectionReason string `json:"rejection_reason" binding:"required,max=500"`
+}

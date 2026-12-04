@@ -370,6 +370,153 @@ func (h *TopupHandler) GetAdminTopupDetail(
 	)
 }
 
+func handleTopupVerificationError(
+	c *gin.Context,
+	err error,
+) {
+
+	switch {
+	case errors.Is(err, domain.ErrTopupAlreadyProcessed):
+
+		response.Fail(
+			c,
+			http.StatusConflict,
+			"Top up has already been processed",
+			"TOPUP_ALREADY_PROCESSED",
+			nil,
+		)
+
+	case errors.Is(err, domain.ErrTransferAlreadyCredited):
+
+		response.Fail(
+			c,
+			http.StatusConflict,
+			"Transfer has already been credited",
+			"TRANSFER_ALREADY_CREDITED",
+			nil,
+		)
+
+	default:
+
+		handleTopupReadError(c, err)
+	}
+}
+
+func (h *TopupHandler) ApproveTopup(
+	c *gin.Context,
+) {
+
+	// 1. Get authenticated admin ID
+	adminID, ok := getTopupAuthenticatedUserID(c)
+
+	if !ok {
+		return
+	}
+
+	// 2. Parse topup ID
+	topupID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || topupID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid top up ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 3. Execute approval
+	topup, err := h.topupService.ApproveTopup(
+		c.Request.Context(),
+		topupID,
+		adminID,
+	)
+
+	if err != nil {
+		handleTopupVerificationError(c, err)
+		return
+	}
+
+	// 4. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Top up approved successfully",
+		toAdminTopupResponse(topup),
+	)
+}
+
+func (h *TopupHandler) RejectTopup(
+	c *gin.Context,
+) {
+
+	// 1. Get authenticated admin ID
+	adminID, ok := getTopupAuthenticatedUserID(c)
+
+	if !ok {
+		return
+	}
+
+	// 2. Parse topup ID
+	topupID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || topupID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid top up ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 3. Bind request body
+	var req dto.RejectTopupRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Validation failed",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 4. Execute rejection
+	topup, err := h.topupService.RejectTopup(
+		c.Request.Context(),
+		topupID,
+		adminID,
+		req.RejectionReason,
+	)
+
+	if err != nil {
+		handleTopupVerificationError(c, err)
+		return
+	}
+
+	// 5. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Top up rejected successfully",
+		toAdminTopupResponse(topup),
+	)
+}
+
 func handleTopupReadError(
 	c *gin.Context,
 	err error,
