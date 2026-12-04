@@ -1,0 +1,392 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"game-console-rental/internal/domain"
+	"math"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+type RentalRepository struct {
+	db *gorm.DB
+}
+
+func NewRentalRepository(db *gorm.DB) *RentalRepository {
+	return &RentalRepository{
+		db: db,
+	}
+}
+
+var _ domain.RentalRepository = (*RentalRepository)(nil)
+
+func (r *RentalRepository) Create(
+	ctx context.Context,
+	userID int64,
+	consoleID int64,
+	rentalPlanID int64,
+) (*domain.CreateRentalResult, error) {
+
+	var result domain.CreateRentalResult
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Lock customer
+			var user domain.User
+
+			err := tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&user, userID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrUserNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Check overdue rentals
+			var overdueCount int64
+
+			err = tx.Model(&domain.Rental{}).
+				Where(
+					"user_id = ? AND status = ? AND due_date < ?",
+					userID,
+					domain.RentalStatusRented,
+					time.Now().UTC(),
+				).
+				Count(&overdueCount).Error
+
+			if err != nil {
+				return err
+			}
+
+			if overdueCount > 0 {
+				return domain.ErrOverdueRentalExists
+			}
+
+			// 3. Lock console
+			var console domain.Console
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).
+				Preload("Platform").
+				First(&console, consoleID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrConsoleNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			if !console.Availability {
+				return domain.ErrConsoleNotAvailable
+			}
+
+			// 4. Lock rental plan
+			var plan domain.RentalPlan
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&plan, rentalPlanID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrRentalPlanNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 5. Validate rental plan
+			if !plan.IsActive {
+				return domain.ErrRentalPlanInactive
+			}
+
+			if console.PlatformID != plan.PlatformID {
+				return domain.ErrRentalPlanMismatch
+			}
+
+			// 6. Calculate total payment safely
+			if plan.Price <= 0 ||
+				console.SecurityDeposit <= 0 ||
+				plan.Price > math.MaxInt64-console.SecurityDeposit {
+
+				return errors.New("invalid rental pricing")
+			}
+
+			totalPayment := plan.Price +
+				console.SecurityDeposit
+
+			if user.DepositAmount < totalPayment {
+
+				return &domain.InsufficientBalanceError{
+					AvailableBalance: user.DepositAmount,
+					RequiredBalance:  totalPayment,
+				}
+			}
+
+			// 7. Determine rental dates
+			now := time.Now().UTC()
+
+			// Recheck overdue after acquiring all locks.
+			err = tx.Model(&domain.Rental{}).
+				Where(
+					"user_id = ? AND status = ? AND due_date < ?",
+					userID,
+					domain.RentalStatusRented,
+					now,
+				).
+				Count(&overdueCount).Error
+
+			if err != nil {
+				return err
+			}
+
+			if overdueCount > 0 {
+				return domain.ErrOverdueRentalExists
+			}
+
+			dueDate := now.AddDate(
+				0,
+				0,
+				plan.DurationDays,
+			)
+
+			// 8. Deduct customer balance
+			balanceUpdate := tx.Model(&domain.User{}).
+				Where(
+					"id = ? AND deposit_amount >= ?",
+					userID,
+					totalPayment,
+				).
+				Update(
+					"deposit_amount",
+					gorm.Expr(
+						"deposit_amount - ?",
+						totalPayment,
+					),
+				)
+
+			if balanceUpdate.Error != nil {
+				return balanceUpdate.Error
+			}
+
+			if balanceUpdate.RowsAffected != 1 {
+				return domain.ErrInsufficientBalance
+			}
+
+			// 9. Update console availability
+			consoleUpdate := tx.Model(&domain.Console{}).
+				Where(
+					"id = ? AND availability = ?",
+					consoleID,
+					true,
+				).
+				Update("availability", false)
+
+			if consoleUpdate.Error != nil {
+				return consoleUpdate.Error
+			}
+
+			if consoleUpdate.RowsAffected != 1 {
+				return domain.ErrConsoleNotAvailable
+			}
+
+			// 10. Create rental snapshot
+			rental := domain.Rental{
+				UserID:          userID,
+				ConsoleID:       consoleID,
+				RentalPlanID:    rentalPlanID,
+				DurationDays:    plan.DurationDays,
+				RentalCost:      plan.Price,
+				SecurityDeposit: console.SecurityDeposit,
+				Status:          domain.RentalStatusRented,
+				RentedAt:        now,
+				DueDate:         dueDate,
+			}
+
+			err = tx.Create(&rental).Error
+
+			if err != nil {
+				var pgErr *pgconn.PgError
+
+				if errors.As(err, &pgErr) &&
+					pgErr.Code == "23505" &&
+					pgErr.ConstraintName == "idx_active_console" {
+
+					return domain.ErrConsoleNotAvailable
+				}
+
+				return err
+			}
+
+			// 11. Populate response associations
+			console.Availability = false
+
+			rental.Console = console
+			rental.RentalPlan = plan
+
+			result = domain.CreateRentalResult{
+				Rental: rental,
+				RemainingBalance: user.DepositAmount -
+					totalPayment,
+			}
+
+			return nil
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}
+
+func (r *RentalRepository) FindAllByUserID(
+	ctx context.Context,
+	filter domain.CustomerRentalFilter,
+) ([]domain.Rental, int64, error) {
+
+	rentals := make([]domain.Rental, 0)
+	var totalItems int64
+
+	// 1. Build ownership-based query
+	query := r.db.WithContext(ctx).
+		Model(&domain.Rental{}).
+		Joins(`
+			JOIN consoles
+			ON consoles.id = rentals.console_id
+		`).
+		Where("rentals.user_id = ?", filter.UserID)
+
+	// 2. Filter platform
+	if filter.PlatformID > 0 {
+		query = query.Where(
+			"consoles.platform_id = ?",
+			filter.PlatformID,
+		)
+	}
+
+	// 3. Filter rental status
+	query = applyRentalStatusFilter(
+		query,
+		filter.Status,
+		filter.Now,
+	)
+
+	// 4. Count matching records
+	if err := query.Count(&totalItems).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 5. Load associations
+	query = preloadRentalAssociations(query)
+
+	// 6. Retrieve paginated records
+	err := query.
+		Select("rentals.*").
+		Order(clause.OrderByColumn{
+			Column: clause.Column{
+				Table: "rentals",
+				Name:  "created_at",
+			},
+			Desc: filter.Order == "desc",
+		}).
+		Order("rentals.id DESC").
+		Limit(filter.Limit).
+		Offset(filter.Offset).
+		Find(&rentals).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return rentals, totalItems, nil
+}
+
+func (r *RentalRepository) FindByIDAndUserID(
+	ctx context.Context,
+	rentalID int64,
+	userID int64,
+) (*domain.Rental, error) {
+
+	var rental domain.Rental
+
+	query := preloadRentalAssociations(
+		r.db.WithContext(ctx),
+	)
+
+	err := query.
+		Where(
+			"rentals.id = ? AND rentals.user_id = ?",
+			rentalID,
+			userID,
+		).
+		First(&rental).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrRentalNotFound
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &rental, nil
+}
+
+func applyRentalStatusFilter(
+	query *gorm.DB,
+	status string,
+	now time.Time,
+) *gorm.DB {
+
+	switch status {
+
+	case domain.RentalStatusRented:
+
+		query = query.Where(
+			"rentals.status = ? AND rentals.due_date >= ?",
+			domain.RentalStatusRented,
+			now,
+		)
+
+	case domain.RentalStatusOverdue:
+
+		query = query.Where(
+			"rentals.status = ? AND rentals.due_date < ?",
+			domain.RentalStatusRented,
+			now,
+		)
+
+	case domain.RentalStatusReturned:
+
+		query = query.Where(
+			"rentals.status = ?",
+			domain.RentalStatusReturned,
+		)
+	}
+
+	return query
+}
+
+func preloadRentalAssociations(
+	query *gorm.DB,
+) *gorm.DB {
+
+	return query.
+		Preload("Console").
+		Preload("Console.Platform").
+		Preload("RentalPlan")
+}

@@ -1,10 +1,28 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+)
 
 const (
 	RentalStatusRented   = "rented"
 	RentalStatusReturned = "returned"
+	RentalStatusOverdue  = "overdue"
+)
+
+var (
+	ErrRentalNotFound        = errors.New("rental not found")
+	ErrInvalidRentalInput    = errors.New("invalid rental input")
+	ErrConsoleNotAvailable   = errors.New("console not available")
+	ErrRentalPlanInactive    = errors.New("rental plan is inactive")
+	ErrRentalPlanMismatch    = errors.New("rental plan does not match console platform")
+	ErrInsufficientBalance   = errors.New("insufficient balance")
+	ErrOverdueRentalExists   = errors.New("overdue rental exists")
+	ErrRentalAlreadyReturned = errors.New("rental already returned")
+	ErrInvalidRentalStatus   = errors.New("invalid rental status")
 )
 
 type Rental struct {
@@ -27,4 +45,70 @@ type Rental struct {
 	Console     Console    `gorm:"foreignKey:ConsoleID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
 	RentalPlan  RentalPlan `gorm:"foreignKey:RentalPlanID;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
 	ReturnAdmin *User      `gorm:"foreignKey:ReturnedBy;references:ID;constraint:OnUpdate:RESTRICT,OnDelete:RESTRICT;"`
+}
+
+func (r Rental) IsOverdue(now time.Time) bool {
+	return r.Status == RentalStatusRented &&
+		now.After(r.DueDate)
+}
+
+func (r Rental) ComputedStatus(now time.Time) string {
+
+	if r.IsOverdue(now) {
+		return RentalStatusOverdue
+	}
+
+	return r.Status
+}
+
+type InsufficientBalanceError struct {
+	AvailableBalance int64
+	RequiredBalance  int64
+}
+
+func (e *InsufficientBalanceError) Error() string {
+	return fmt.Sprintf(
+		"insufficient balance: available %d, required %d",
+		e.AvailableBalance,
+		e.RequiredBalance,
+	)
+}
+
+func (e *InsufficientBalanceError) Unwrap() error {
+	return ErrInsufficientBalance
+}
+
+type CreateRentalResult struct {
+	Rental           Rental
+	RemainingBalance int64
+}
+
+type CustomerRentalFilter struct {
+	UserID     int64
+	PlatformID int64
+	Status     string
+	Order      string
+	Limit      int
+	Offset     int
+	Now        time.Time
+}
+
+type RentalRepository interface {
+	Create(
+		ctx context.Context,
+		userID int64,
+		consoleID int64,
+		rentalPlanID int64,
+	) (*CreateRentalResult, error)
+
+	FindAllByUserID(
+		ctx context.Context,
+		filter CustomerRentalFilter,
+	) ([]Rental, int64, error)
+
+	FindByIDAndUserID(
+		ctx context.Context,
+		rentalID int64,
+		userID int64,
+	) (*Rental, error)
 }

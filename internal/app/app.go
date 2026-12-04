@@ -72,6 +72,7 @@ func NewApp() (*App, error) {
 	consoleRepo := repository.NewConsoleRepository(db)
 	rentalPlanRepo := repository.NewRentalPlanRepository(db)
 	topupRepo := repository.NewTopupRepository(db)
+	rentalRepo := repository.NewRentalRepository(db)
 
 	// Service
 	authService := service.NewAuthService(
@@ -95,6 +96,7 @@ func NewApp() (*App, error) {
 		topupRepo,
 		userRepo,
 	)
+	rentalService := service.NewRentalService(rentalRepo)
 
 	// Handler
 	authHandler := handler.NewAuthHandler(authService)
@@ -103,6 +105,7 @@ func NewApp() (*App, error) {
 	consoleHandler := handler.NewConsoleHandler(consoleService)
 	rentalPlanHandler := handler.NewRentalPlanHandler(rentalPlanService)
 	topupHandler := handler.NewTopupHandler(topupService)
+	rentalHandler := handler.NewRentalHandler(rentalService)
 
 	// Router
 	r := router.NewRouter(
@@ -112,6 +115,7 @@ func NewApp() (*App, error) {
 		consoleHandler,
 		rentalPlanHandler,
 		topupHandler,
+		rentalHandler,
 		authMiddleware,
 		adminMiddleware,
 		customerMiddleware,
