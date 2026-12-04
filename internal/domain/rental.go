@@ -103,6 +103,12 @@ type AdminRentalFilter struct {
 	Now        time.Time
 }
 
+type ReturnRentalResult struct {
+	Rental         Rental
+	RefundedAmount int64
+	Availability   bool
+}
+
 type RentalRepository interface {
 	Create(
 		ctx context.Context,
@@ -131,4 +137,10 @@ type RentalRepository interface {
 		ctx context.Context,
 		rentalID int64,
 	) (*Rental, error)
+
+	Return(
+		ctx context.Context,
+		rentalID int64,
+		adminID int64,
+	) (*ReturnRentalResult, error)
 }

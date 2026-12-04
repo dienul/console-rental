@@ -525,3 +525,187 @@ func preloadAdminRentalAssociations(
 			return db.Select("id", "name", "email")
 		})
 }
+
+func (r *RentalRepository) Return(
+	ctx context.Context,
+	rentalID int64,
+	adminID int64,
+) (*domain.ReturnRentalResult, error) {
+
+	var result domain.ReturnRentalResult
+
+	err := r.db.WithContext(ctx).Transaction(
+		func(tx *gorm.DB) error {
+
+			// 1. Find rental reference
+			var reference domain.Rental
+
+			err := tx.Select(
+				"id",
+				"user_id",
+				"console_id",
+			).First(&reference, rentalID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrRentalNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 2. Lock customer
+			var user domain.User
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&user, reference.UserID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrUserNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 3. Lock console
+			var console domain.Console
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&console, reference.ConsoleID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrConsoleNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 4. Lock and reload rental
+			var rental domain.Rental
+
+			err = tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).First(&rental, rentalID).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrRentalNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 5. Validate rental status
+			if rental.Status == domain.RentalStatusReturned {
+				return domain.ErrRentalAlreadyReturned
+			}
+
+			if rental.Status != domain.RentalStatusRented {
+				return errors.New("invalid stored rental status")
+			}
+
+			// 6. Validate data consistency
+			if rental.UserID != user.ID ||
+				rental.ConsoleID != console.ID ||
+				console.Availability {
+
+				return errors.New("inconsistent rental data")
+			}
+
+			// 7. Determine refund from snapshot
+			refundAmount := rental.SecurityDeposit
+
+			if refundAmount <= 0 ||
+				user.DepositAmount > math.MaxInt64-refundAmount {
+
+				return errors.New("invalid refund amount")
+			}
+
+			now := time.Now().UTC()
+
+			// 8. Update rental status
+			rentalUpdate := tx.Model(&domain.Rental{}).
+				Where(
+					"id = ? AND status = ?",
+					rental.ID,
+					domain.RentalStatusRented,
+				).
+				Updates(map[string]any{
+					"status":      domain.RentalStatusReturned,
+					"returned_by": adminID,
+					"returned_at": now,
+				})
+
+			if rentalUpdate.Error != nil {
+				return rentalUpdate.Error
+			}
+
+			if rentalUpdate.RowsAffected != 1 {
+				return domain.ErrRentalAlreadyReturned
+			}
+
+			// 9. Refund security deposit atomically
+			balanceUpdate := tx.Model(&domain.User{}).
+				Where("id = ?", rental.UserID).
+				Update(
+					"deposit_amount",
+					gorm.Expr(
+						"deposit_amount + ?",
+						refundAmount,
+					),
+				)
+
+			if balanceUpdate.Error != nil {
+				return balanceUpdate.Error
+			}
+
+			if balanceUpdate.RowsAffected != 1 {
+				return domain.ErrUserNotFound
+			}
+
+			// 10. Restore console availability
+			consoleUpdate := tx.Model(&domain.Console{}).
+				Where(
+					"id = ? AND availability = ?",
+					rental.ConsoleID,
+					false,
+				).
+				Update("availability", true)
+
+			if consoleUpdate.Error != nil {
+				return consoleUpdate.Error
+			}
+
+			if consoleUpdate.RowsAffected != 1 {
+				return errors.New("console availability update failed")
+			}
+
+			// 11. Retrieve updated rental
+			if err := tx.First(
+				&rental,
+				rental.ID,
+			).Error; err != nil {
+				return err
+			}
+
+			// 12. Populate transaction result
+			result = domain.ReturnRentalResult{
+				Rental:         rental,
+				RefundedAmount: refundAmount,
+				Availability:   true,
+			}
+
+			return nil
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}

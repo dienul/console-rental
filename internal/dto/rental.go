@@ -81,3 +81,14 @@ type AdminRentalResponse struct {
 	Customer   RentalCustomerResponse     `json:"customer"`
 	ReturnedBy *int64                     `json:"returned_by"`
 }
+
+type ReturnRentalResponse struct {
+	ID             int64      `json:"id"`
+	ConsoleID      int64      `json:"console_id"`
+	UserID         int64      `json:"user_id"`
+	Status         string     `json:"status"`
+	RefundedAmount int64      `json:"refunded_amount"`
+	ReturnedBy     *int64     `json:"returned_by"`
+	ReturnedAt     *time.Time `json:"returned_at"`
+	Availability   bool       `json:"availability"`
+}

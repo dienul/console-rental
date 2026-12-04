@@ -22,20 +22,9 @@ func registerRentalRoutes(
 		customerMiddleware,
 	)
 
-	rentalGroup.POST(
-		"",
-		rentalHandler.CreateRental,
-	)
-
-	rentalGroup.GET(
-		"",
-		rentalHandler.GetCustomerRentals,
-	)
-
-	rentalGroup.GET(
-		"/:id",
-		rentalHandler.GetCustomerRentalDetail,
-	)
+	rentalGroup.POST("", rentalHandler.CreateRental)
+	rentalGroup.GET("", rentalHandler.GetCustomerRentals)
+	rentalGroup.GET("/:id", rentalHandler.GetCustomerRentalDetail)
 
 	// Admin routes
 	adminGroup := group.Group("/admin/rentals")
@@ -45,13 +34,7 @@ func registerRentalRoutes(
 		adminMiddleware,
 	)
 
-	adminGroup.GET(
-		"",
-		rentalHandler.GetAdminRentals,
-	)
-
-	adminGroup.GET(
-		"/:id",
-		rentalHandler.GetAdminRentalDetail,
-	)
+	adminGroup.GET("", rentalHandler.GetAdminRentals)
+	adminGroup.GET("/:id", rentalHandler.GetAdminRentalDetail)
+	adminGroup.PATCH("/:id/return", rentalHandler.ReturnRental)
 }

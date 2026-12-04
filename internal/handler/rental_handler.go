@@ -349,6 +349,57 @@ func (h *RentalHandler) GetAdminRentalDetail(
 		),
 	)
 }
+
+func (h *RentalHandler) ReturnRental(
+	c *gin.Context,
+) {
+
+	// 1. Get authenticated admin ID
+	adminID, ok := getRentalAuthenticatedUserID(c)
+
+	if !ok {
+		return
+	}
+
+	// 2. Parse rental ID
+	rentalID, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || rentalID <= 0 {
+		response.Fail(
+			c,
+			http.StatusBadRequest,
+			"Invalid rental ID",
+			"VALIDATION_ERROR",
+			nil,
+		)
+		return
+	}
+
+	// 3. Execute return transaction
+	result, err := h.rentalService.ReturnRental(
+		c.Request.Context(),
+		rentalID,
+		adminID,
+	)
+
+	if err != nil {
+		handleRentalError(c, err)
+		return
+	}
+
+	// 4. Return response
+	response.Success(
+		c,
+		http.StatusOK,
+		"Rental returned successfully",
+		toReturnRentalResponse(result),
+	)
+}
+
 func handleRentalError(
 	c *gin.Context,
 	err error,
@@ -494,6 +545,16 @@ func handleRentalError(
 			nil,
 		)
 
+	case errors.Is(err, domain.ErrRentalAlreadyReturned):
+
+		response.Fail(
+			c,
+			http.StatusConflict,
+			"Rental has already been returned",
+			"RENTAL_ALREADY_RETURNED",
+			nil,
+		)
+
 	default:
 
 		response.Fail(
@@ -580,5 +641,23 @@ func toRentalResponse(
 		ReturnedAt: rental.ReturnedAt,
 		CreatedAt:  rental.CreatedAt,
 		UpdatedAt:  rental.UpdatedAt,
+	}
+}
+
+func toReturnRentalResponse(
+	result *domain.ReturnRentalResult,
+) dto.ReturnRentalResponse {
+
+	rental := result.Rental
+
+	return dto.ReturnRentalResponse{
+		ID:             rental.ID,
+		ConsoleID:      rental.ConsoleID,
+		UserID:         rental.UserID,
+		Status:         rental.Status,
+		RefundedAmount: result.RefundedAmount,
+		ReturnedBy:     rental.ReturnedBy,
+		ReturnedAt:     rental.ReturnedAt,
+		Availability:   result.Availability,
 	}
 }

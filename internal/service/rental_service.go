@@ -247,3 +247,20 @@ func (s *RentalService) GetAdminRentalDetail(
 		rentalID,
 	)
 }
+
+func (s *RentalService) ReturnRental(
+	ctx context.Context,
+	rentalID int64,
+	adminID int64,
+) (*domain.ReturnRentalResult, error) {
+
+	if rentalID <= 0 || adminID <= 0 {
+		return nil, domain.ErrInvalidRentalInput
+	}
+
+	return s.rentalRepo.Return(
+		ctx,
+		rentalID,
+		adminID,
+	)
+}
