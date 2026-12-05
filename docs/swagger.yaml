@@ -1,0 +1,2906 @@
+basePath: /
+definitions:
+  dto.AdminConsoleResponse:
+    properties:
+      availability:
+        example: true
+        type: boolean
+      created_at:
+        type: string
+      id:
+        example: 1
+        type: integer
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+      security_deposit:
+        example: 20000
+        type: integer
+      serial_number:
+        example: DEMO-001
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.AdminRentalConsoleResponse:
+    properties:
+      id:
+        example: 1
+        type: integer
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+      serial_number:
+        example: DEMO-001
+        type: string
+    type: object
+  dto.AdminRentalResponse:
+    properties:
+      console:
+        $ref: '#/definitions/dto.AdminRentalConsoleResponse'
+      created_at:
+        type: string
+      customer:
+        $ref: '#/definitions/dto.RentalCustomerResponse'
+      due_date:
+        type: string
+      id:
+        example: 1
+        type: integer
+      is_overdue:
+        type: boolean
+      rental_cost:
+        example: 10000
+        type: integer
+      rental_plan:
+        $ref: '#/definitions/dto.RentalPlanSnapshotResponse'
+      rented_at:
+        type: string
+      returned_at:
+        type: string
+      returned_by:
+        type: integer
+      security_deposit:
+        example: 20000
+        type: integer
+      status:
+        type: string
+      total_payment:
+        example: 30000
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  dto.AdminTopupResponse:
+    properties:
+      amount:
+        example: 10000
+        type: integer
+      bank_name:
+        example: SAMPLE BANK
+        type: string
+      created_at:
+        type: string
+      customer:
+        $ref: '#/definitions/dto.TopupCustomerResponse'
+      id:
+        example: 1
+        type: integer
+      rejection_reason:
+        example: Reference could not be verified
+        type: string
+      sender_name:
+        example: Sample Customer
+        type: string
+      status:
+        type: string
+      transfer_reference:
+        example: DEMO-TRANSFER-01
+        type: string
+      updated_at:
+        type: string
+      verified_at:
+        type: string
+      verified_by:
+        type: integer
+    type: object
+  dto.ConsoleDetailResponse:
+    properties:
+      availability:
+        example: true
+        type: boolean
+      id:
+        example: 1
+        type: integer
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+      rental_plans:
+        items:
+          $ref: '#/definitions/dto.ConsoleRentalPlanResponse'
+        type: array
+      security_deposit:
+        example: 20000
+        type: integer
+    type: object
+  dto.ConsolePlatformResponse:
+    properties:
+      category:
+        example: Xbox
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+    type: object
+  dto.ConsoleRentalPlanResponse:
+    properties:
+      duration_days:
+        example: 7
+        type: integer
+      id:
+        example: 1
+        type: integer
+      is_active:
+        example: false
+        type: boolean
+      name:
+        example: Sample Customer
+        type: string
+      price:
+        example: 10000
+        type: integer
+    type: object
+  dto.ConsoleResponse:
+    properties:
+      availability:
+        example: true
+        type: boolean
+      id:
+        example: 1
+        type: integer
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+      security_deposit:
+        example: 20000
+        type: integer
+    type: object
+  dto.CreateConsoleRequest:
+    properties:
+      platform_id:
+        example: 1
+        type: integer
+      security_deposit:
+        example: 20000
+        type: integer
+      serial_number:
+        example: DEMO-001
+        maxLength: 100
+        type: string
+    required:
+    - platform_id
+    - security_deposit
+    - serial_number
+    type: object
+  dto.CreateRentalPlanRequest:
+    properties:
+      duration_days:
+        enum:
+        - 7
+        - 30
+        - 365
+        example: 7
+        type: integer
+      platform_id:
+        example: 1
+        type: integer
+      price:
+        example: 10000
+        type: integer
+    required:
+    - duration_days
+    - platform_id
+    - price
+    type: object
+  dto.CreateRentalRequest:
+    properties:
+      console_id:
+        example: 1
+        type: integer
+      rental_plan_id:
+        example: 1
+        type: integer
+    required:
+    - console_id
+    - rental_plan_id
+    type: object
+  dto.CreateRentalResponse:
+    properties:
+      console:
+        $ref: '#/definitions/dto.RentalConsoleResponse'
+      due_date:
+        type: string
+      id:
+        example: 1
+        type: integer
+      remaining_balance:
+        example: 20000
+        type: integer
+      rental_cost:
+        example: 10000
+        type: integer
+      rental_plan:
+        $ref: '#/definitions/dto.RentalPlanSnapshotResponse'
+      rented_at:
+        type: string
+      security_deposit:
+        example: 20000
+        type: integer
+      status:
+        type: string
+      total_payment:
+        example: 30000
+        type: integer
+    type: object
+  dto.CreateTopupRequest:
+    properties:
+      amount:
+        example: 10000
+        maximum: 1000000
+        minimum: 10000
+        type: integer
+      bank_name:
+        example: SAMPLE BANK
+        maxLength: 50
+        type: string
+      sender_name:
+        example: Sample Customer
+        maxLength: 100
+        type: string
+      transfer_reference:
+        example: DEMO-TRANSFER-01
+        maxLength: 100
+        type: string
+    required:
+    - amount
+    - bank_name
+    - sender_name
+    - transfer_reference
+    type: object
+  dto.ExplorePlatformResponse:
+    properties:
+      category:
+        example: Xbox
+        type: string
+      is_imported:
+        type: boolean
+      name:
+        example: Sample Customer
+        type: string
+      rawg_platform_id:
+        example: 15
+        type: integer
+      slug:
+        type: string
+      year_start:
+        type: integer
+    type: object
+  dto.ImportPlatformRequest:
+    properties:
+      rawg_platform_id:
+        example: 15
+        type: integer
+    required:
+    - rawg_platform_id
+    type: object
+  dto.LoginRequest:
+    properties:
+      email:
+        example: customer@example.test
+        maxLength: 255
+        type: string
+      password:
+        format: password
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.LoginResponse:
+    properties:
+      access_token:
+        example: <JWT from successful login>
+        type: string
+      expires_in:
+        example: 86400
+        type: integer
+      token_type:
+        example: Bearer
+        type: string
+      user:
+        $ref: '#/definitions/dto.LoginUserResponse'
+    type: object
+  dto.LoginUserResponse:
+    properties:
+      email:
+        example: customer@example.test
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      role:
+        example: customer
+        type: string
+    type: object
+  dto.PlatformDetailResponse:
+    properties:
+      available_units:
+        type: integer
+      category:
+        example: Xbox
+        type: string
+      created_at:
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      rawg_platform_id:
+        example: 15
+        type: integer
+      slug:
+        type: string
+      total_units:
+        type: integer
+      updated_at:
+        type: string
+      year_start:
+        type: integer
+    type: object
+  dto.PlatformListResponse:
+    properties:
+      available_units:
+        type: integer
+      category:
+        example: Xbox
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      total_units:
+        type: integer
+      year_start:
+        type: integer
+    type: object
+  dto.PlatformResponse:
+    properties:
+      category:
+        example: Xbox
+        type: string
+      created_at:
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      rawg_platform_id:
+        example: 15
+        type: integer
+      slug:
+        type: string
+      updated_at:
+        type: string
+      year_start:
+        type: integer
+    type: object
+  dto.ProfileResponse:
+    properties:
+      created_at:
+        type: string
+      deposit_amount:
+        example: 50000
+        type: integer
+      email:
+        example: customer@example.test
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      role:
+        example: customer
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.RegisterRequest:
+    properties:
+      email:
+        example: customer@example.test
+        maxLength: 255
+        type: string
+      name:
+        example: Sample Customer
+        maxLength: 100
+        minLength: 3
+        type: string
+      password:
+        format: password
+        minLength: 8
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  dto.RejectTopupRequest:
+    properties:
+      rejection_reason:
+        example: Reference could not be verified
+        maxLength: 500
+        type: string
+    required:
+    - rejection_reason
+    type: object
+  dto.RentalConsoleResponse:
+    properties:
+      id:
+        example: 1
+        type: integer
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+    type: object
+  dto.RentalCustomerResponse:
+    properties:
+      email:
+        example: customer@example.test
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+    type: object
+  dto.RentalPlanResponse:
+    properties:
+      created_at:
+        type: string
+      duration_days:
+        example: 7
+        type: integer
+      id:
+        example: 1
+        type: integer
+      is_active:
+        example: false
+        type: boolean
+      name:
+        example: Sample Customer
+        type: string
+      platform:
+        $ref: '#/definitions/dto.ConsolePlatformResponse'
+      price:
+        example: 10000
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  dto.RentalPlanSnapshotResponse:
+    properties:
+      duration_days:
+        example: 7
+        type: integer
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+    type: object
+  dto.RentalResponse:
+    properties:
+      console:
+        $ref: '#/definitions/dto.RentalConsoleResponse'
+      created_at:
+        type: string
+      due_date:
+        type: string
+      id:
+        example: 1
+        type: integer
+      is_overdue:
+        type: boolean
+      rental_cost:
+        example: 10000
+        type: integer
+      rental_plan:
+        $ref: '#/definitions/dto.RentalPlanSnapshotResponse'
+      rented_at:
+        type: string
+      returned_at:
+        type: string
+      security_deposit:
+        example: 20000
+        type: integer
+      status:
+        type: string
+      total_payment:
+        example: 30000
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  dto.ReturnRentalResponse:
+    properties:
+      availability:
+        example: true
+        type: boolean
+      console_id:
+        example: 1
+        type: integer
+      id:
+        example: 1
+        type: integer
+      refunded_amount:
+        example: 20000
+        type: integer
+      returned_at:
+        type: string
+      returned_by:
+        type: integer
+      status:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  dto.TopupCustomerResponse:
+    properties:
+      email:
+        example: customer@example.test
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+    type: object
+  dto.TopupResponse:
+    properties:
+      amount:
+        example: 10000
+        type: integer
+      bank_name:
+        example: SAMPLE BANK
+        type: string
+      created_at:
+        type: string
+      id:
+        example: 1
+        type: integer
+      rejection_reason:
+        example: Reference could not be verified
+        type: string
+      sender_name:
+        example: Sample Customer
+        type: string
+      status:
+        type: string
+      transfer_reference:
+        example: DEMO-TRANSFER-01
+        type: string
+      updated_at:
+        type: string
+      verified_at:
+        type: string
+      verified_by:
+        type: integer
+    type: object
+  dto.UpdateConsoleRequest:
+    properties:
+      security_deposit:
+        example: 20000
+        type: integer
+      serial_number:
+        example: DEMO-001
+        maxLength: 100
+        type: string
+    required:
+    - security_deposit
+    - serial_number
+    type: object
+  dto.UpdateRentalPlanPriceRequest:
+    properties:
+      price:
+        example: 10000
+        type: integer
+    required:
+    - price
+    type: object
+  dto.UpdateRentalPlanStatusRequest:
+    properties:
+      is_active:
+        example: false
+        type: boolean
+    required:
+    - is_active
+    type: object
+  dto.UserResponse:
+    properties:
+      created_at:
+        type: string
+      deposit_amount:
+        example: 50000
+        type: integer
+      email:
+        example: customer@example.test
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Sample Customer
+        type: string
+      role:
+        example: customer
+        type: string
+    type: object
+  response.BaseResponse:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/response.ErrorResponse'
+      message:
+        example: Request completed
+        type: string
+      meta:
+        $ref: '#/definitions/response.PaginationMeta'
+      success:
+        type: boolean
+    type: object
+  response.ErrorResponse:
+    properties:
+      code:
+        example: VALIDATION_ERROR
+        type: string
+      details:
+        additionalProperties: {}
+        type: object
+    type: object
+  response.PaginationMeta:
+    properties:
+      limit:
+        example: 10
+        type: integer
+      page:
+        example: 1
+        type: integer
+      total_items:
+        example: 23
+        type: integer
+      total_pages:
+        example: 3
+        type: integer
+    type: object
+  router.healthPayload:
+    properties:
+      status:
+        example: healthy
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Rent game consoles using an account balance funded by manually verified
+    transfers.
+  title: Game Console Rental API
+  version: "1.0"
+paths:
+  /api/v1/admin/consoles:
+    post:
+      consumes:
+      - application/json
+      description: Add a console with a unique serial number and positive security
+        deposit. Requires the admin role.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateConsoleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminConsoleResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: PLATFORM_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: SERIAL_NUMBER_ALREADY_EXISTS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create Console
+      tags:
+      - Consoles
+  /api/v1/admin/consoles/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Replace the serial number and security deposit of an available
+        console. Requires the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateConsoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminConsoleResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: CONSOLE_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: CONSOLE_CURRENTLY_RENTED, SERIAL_NUMBER_ALREADY_EXISTS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update Console
+      tags:
+      - Consoles
+  /api/v1/admin/platforms/import:
+    post:
+      consumes:
+      - application/json
+      description: Import supported platform metadata from RAWG into the local catalog.
+        Requires the admin role.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ImportPlatformRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PlatformResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR, UNSUPPORTED_PLATFORM_CATEGORY
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RAWG_PLATFORM_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: PLATFORM_ALREADY_IMPORTED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "502":
+          description: RAWG_API_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Import Platform
+      tags:
+      - Platforms
+  /api/v1/admin/rawg/platforms:
+    get:
+      description: Explore supported RAWG platforms and their import status. Requires
+        the admin role.
+      parameters:
+      - description: Search text
+        in: query
+        maxLength: 150
+        name: search
+        type: string
+      - description: Platform category (case-insensitive)
+        in: query
+        name: category
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.ExplorePlatformResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR, INVALID_CATEGORY
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "502":
+          description: RAWG_API_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Explore Platforms
+      tags:
+      - Platforms
+  /api/v1/admin/rental-plans:
+    post:
+      consumes:
+      - application/json
+      description: Create one plan per platform and duration. Supported durations
+        are 7, 30 and 365 days. Requires the admin role.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateRentalPlanRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RentalPlanResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: PLATFORM_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: RENTAL_PLAN_ALREADY_EXISTS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create Rental Plan
+      tags:
+      - Rental plans
+  /api/v1/admin/rental-plans/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Change the price for future rentals. Existing rental snapshots
+        retain their prices. Requires the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateRentalPlanPriceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RentalPlanResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RENTAL_PLAN_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update Rental Plan Price
+      tags:
+      - Rental plans
+  /api/v1/admin/rental-plans/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Enable or disable the plan for future rentals. Requires the admin
+        role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateRentalPlanStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RentalPlanResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RENTAL_PLAN_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update Rental Plan Status
+      tags:
+      - Rental plans
+  /api/v1/admin/rentals:
+    get:
+      description: List rentals with customer details, console serial numbers, and
+        computed status. Requires the admin role.
+      parameters:
+      - description: search
+        in: query
+        name: search
+        type: string
+      - description: status
+        enum:
+        - rented
+        - overdue
+        - returned
+        in: query
+        name: status
+        type: string
+      - description: platform id
+        in: query
+        minimum: 1
+        name: platform_id
+        type: integer
+      - default: 1
+        description: page
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: limit
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: desc
+        description: order
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminRentalResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Admin Rentals
+      tags:
+      - Rentals
+  /api/v1/admin/rentals/{id}:
+    get:
+      description: Read a rental and its customer and console details. Requires the
+        admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRentalResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RENTAL_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Admin Rental Detail
+      tags:
+      - Rentals
+  /api/v1/admin/rentals/{id}/return:
+    patch:
+      description: Confirm an early or late return, refund the snapshotted deposit
+        once, and make the console available. Requires the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ReturnRentalResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RENTAL_NOT_FOUND, USER_NOT_FOUND, CONSOLE_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: RENTAL_ALREADY_RETURNED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Return Rental
+      tags:
+      - Rentals
+  /api/v1/admin/topups:
+    get:
+      description: List top ups with customer data and optional search and status
+        filters. Requires the admin role.
+      parameters:
+      - description: search
+        in: query
+        name: search
+        type: string
+      - description: status
+        enum:
+        - pending
+        - approved
+        - rejected
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: page
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: limit
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: desc
+        description: order
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminTopupResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Admin Topups
+      tags:
+      - Top ups
+  /api/v1/admin/topups/{id}:
+    get:
+      description: Read a top up with customer information. Requires the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminTopupResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: TOPUP_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Admin Topup Detail
+      tags:
+      - Top ups
+  /api/v1/admin/topups/{id}/approve:
+    patch:
+      description: Approve a pending transfer and credit its amount once. Requires
+        the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminTopupResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: TOPUP_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: TOPUP_ALREADY_PROCESSED, TRANSFER_ALREADY_CREDITED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Approve Topup
+      tags:
+      - Top ups
+  /api/v1/admin/topups/{id}/reject:
+    patch:
+      consumes:
+      - application/json
+      description: Reject a pending transfer with a reason. The balance is unchanged.
+        Requires the admin role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RejectTopupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminTopupResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: TOPUP_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: TOPUP_ALREADY_PROCESSED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Reject Topup
+      tags:
+      - Top ups
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate with email and password and return a JWT.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.LoginResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: INVALID_CREDENTIALS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Login
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a customer account.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: EMAIL_ALREADY_EXISTS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Register
+      tags:
+      - Auth
+  /api/v1/consoles:
+    get:
+      description: List consoles with optional stock, platform and category filters.
+      parameters:
+      - description: Search text
+        in: query
+        maxLength: 150
+        name: search
+        type: string
+      - description: Local platform ID
+        in: query
+        minimum: 1
+        name: platform_id
+        type: integer
+      - description: Platform category (case-insensitive)
+        in: query
+        name: category
+        type: string
+      - description: Console availability
+        in: query
+        name: availability
+        type: boolean
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: created_at
+        description: Sort field
+        enum:
+        - created_at
+        - security_deposit
+        in: query
+        name: sort
+        type: string
+      - default: desc
+        description: Sort direction
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.ConsoleResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR, INVALID_CATEGORY
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Get Consoles
+      tags:
+      - Consoles
+  /api/v1/consoles/{id}:
+    get:
+      description: Read a console and its active rental plans.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ConsoleDetailResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: CONSOLE_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Get Console Detail
+      tags:
+      - Consoles
+  /api/v1/platforms:
+    get:
+      description: List imported platforms with local stock counts.
+      parameters:
+      - description: Search text
+        in: query
+        maxLength: 150
+        name: search
+        type: string
+      - description: Platform category (case-insensitive)
+        in: query
+        name: category
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: created_at
+        description: Sort field
+        enum:
+        - created_at
+        - name
+        in: query
+        name: sort
+        type: string
+      - default: desc
+        description: Sort direction
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.PlatformListResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR, INVALID_CATEGORY
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Get Platforms
+      tags:
+      - Platforms
+  /api/v1/platforms/{id}:
+    get:
+      description: Read an imported platform and its local stock counts.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PlatformDetailResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: PLATFORM_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Get Platform Detail
+      tags:
+      - Platforms
+  /api/v1/platforms/{id}/plans:
+    get:
+      description: List active rental plans for the platform.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.ConsoleRentalPlanResponse'
+                  type: array
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: PLATFORM_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      summary: Get Active Rental Plans
+      tags:
+      - Rental plans
+  /api/v1/rentals:
+    get:
+      description: List rentals belonging to the authenticated customer. Rented excludes
+        overdue rentals. Requires the customer role.
+      parameters:
+      - description: status
+        enum:
+        - rented
+        - overdue
+        - returned
+        in: query
+        name: status
+        type: string
+      - description: platform id
+        in: query
+        minimum: 1
+        name: platform_id
+        type: integer
+      - default: 1
+        description: page
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: limit
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: desc
+        description: order
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.RentalResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Customer Rentals
+      tags:
+      - Rentals
+    post:
+      consumes:
+      - application/json
+      description: Rent an available console using an active plan. The balance is
+        charged and transaction amounts are snapshotted. Requires the customer role.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateRentalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.CreateRentalResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR, RENTAL_PLAN_MISMATCH
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: USER_NOT_FOUND, CONSOLE_NOT_FOUND, RENTAL_PLAN_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "409":
+          description: INSUFFICIENT_BALANCE, CONSOLE_NOT_AVAILABLE, RENTAL_PLAN_INACTIVE,
+            OVERDUE_RENTAL_EXISTS
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create Rental
+      tags:
+      - Rentals
+  /api/v1/rentals/{id}:
+    get:
+      description: Read a rental belonging to the authenticated customer. Requires
+        the customer role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RentalResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: RENTAL_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Customer Rental Detail
+      tags:
+      - Rentals
+  /api/v1/topups:
+    get:
+      description: List top ups submitted by the authenticated customer. Requires
+        the customer role.
+      parameters:
+      - description: status
+        enum:
+        - pending
+        - approved
+        - rejected
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: page
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: limit
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: desc
+        description: order
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.TopupResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/response.PaginationMeta'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Customer Topups
+      tags:
+      - Top ups
+    post:
+      consumes:
+      - application/json
+      description: Submit a transfer for manual verification. Balance increases after
+        admin approval. Requires the customer role.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTopupRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.TopupResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: USER_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create Topup
+      tags:
+      - Top ups
+  /api/v1/topups/{id}:
+    get:
+      description: Read a top up belonging to the authenticated customer. Requires
+        the customer role.
+      parameters:
+      - description: Resource ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.TopupResponse'
+              type: object
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "403":
+          description: FORBIDDEN
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: TOPUP_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Customer Topup Detail
+      tags:
+      - Top ups
+  /api/v1/users/me:
+    get:
+      description: Read the profile and balance of the authenticated account. Requires
+        authentication.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ProfileResponse'
+              type: object
+        "401":
+          description: UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "404":
+          description: USER_NOT_FOUND
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/response.ErrorResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Profile
+      tags:
+      - Users
+  /health:
+    get:
+      description: Report application health.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.BaseResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/router.healthPayload'
+              type: object
+      summary: Check health
+      tags:
+      - System
+securityDefinitions:
+  BearerAuth:
+    description: Enter Bearer followed by a space and your JWT.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
