@@ -1,0 +1,165 @@
+Project game_console_rental {
+  database_type: 'PostgreSQL'
+  Note: 'Game Console Rental API with RAWG Integration'
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  password varchar(255) [not null, note: 'Bcrypt password hash']
+  role varchar(20) [not null, default: 'customer', note: 'admin, customer']
+  deposit_amount bigint [not null, default: 0, note: 'Available balance in IDR']
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `role IN ('admin','customer')` [name: 'chk_users_role']
+    `deposit_amount >= 0` [name: 'chk_users_balance']
+  }
+}
+
+Table platforms {
+  id bigint [pk, increment]
+  rawg_platform_id integer [not null, unique]
+  name varchar(150) [not null]
+  slug varchar(150) [not null]
+  category varchar(50) [not null, note: 'PlayStation, Xbox, Nintendo']
+  year_start integer [null]
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `category IN ('PlayStation','Xbox','Nintendo')` [name: 'chk_platform_category']
+  }
+}
+
+Table consoles {
+  id bigint [pk, increment]
+  platform_id bigint [not null]
+  serial_number varchar(100) [not null, unique]
+  availability boolean [not null, default: true]
+  security_deposit bigint [not null]
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    platform_id [name: 'idx_consoles_platform_id']
+    availability [name: 'idx_consoles_availability']
+  }
+
+  checks {
+    `security_deposit > 0` [name: 'chk_console_deposit']
+  }
+}
+
+Table rental_plans {
+  id bigint [pk, increment]
+  platform_id bigint [not null]
+  name varchar(50) [not null, note: 'Weekly, Monthly, Yearly']
+  duration_days integer [not null, note: '7, 30, or 365 days']
+  price bigint [not null]
+  is_active boolean [not null, default: true]
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (platform_id, duration_days) [name: 'idx_platform_duration', unique]
+  }
+
+  checks {
+    `duration_days IN (7,30,365)` [name: 'chk_plan_duration']
+    `price > 0` [name: 'chk_plan_price']
+  }
+}
+
+Table rentals {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  console_id bigint [not null]
+  rental_plan_id bigint [not null]
+
+  duration_days integer [not null, note: 'Duration snapshot']
+  rental_cost bigint [not null, note: 'Rental price snapshot']
+  security_deposit bigint [not null, note: 'Security deposit snapshot']
+
+  status varchar(20) [not null, default: 'rented', note: 'rented, returned']
+
+  rented_at timestamptz [not null]
+  due_date timestamptz [not null]
+  returned_at timestamptz [null]
+  returned_by bigint [null, note: 'Admin who confirms return']
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, status) [name: 'idx_rental_user_status']
+    (console_id, status) [name: 'idx_rental_console_status']
+    rental_plan_id [name: 'idx_rentals_rental_plan_id']
+    due_date [name: 'idx_rentals_due_date']
+  }
+
+  checks {
+    `duration_days IN (7,30,365)` [name: 'chk_rental_duration']
+    `rental_cost > 0` [name: 'chk_rental_cost']
+    `security_deposit > 0` [name: 'chk_rental_deposit']
+    `status IN ('rented','returned')` [name: 'chk_rental_status']
+    `due_date > rented_at` [name: 'chk_rental_due_date']
+  }
+
+  Note: '''
+  PostgreSQL partial unique index idx_active_console: UNIQUE (console_id) WHERE status = 'rented'. Overdue is computed from due_date and remains rented until return.
+  '''
+}
+
+Table topups {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  amount bigint [not null]
+
+  sender_name varchar(100) [not null]
+  bank_name varchar(50) [not null]
+  transfer_reference varchar(100) [not null]
+
+  status varchar(20) [not null, default: 'pending', note: 'pending, approved, rejected']
+
+  rejection_reason text [null]
+  verified_by bigint [null, note: 'Admin who verifies topup']
+  verified_at timestamptz [null]
+
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, status) [name: 'idx_topup_user_status']
+    (bank_name, transfer_reference) [name: 'idx_topup_transfer']
+  }
+
+  checks {
+    `amount BETWEEN 10000 AND 1000000` [name: 'chk_topup_amount']
+    `status IN ('pending','approved','rejected')` [name: 'chk_topup_status']
+  }
+
+  Note: '''
+  PostgreSQL partial unique index idx_approved_transfer: UNIQUE (bank_name, transfer_reference) WHERE status = 'approved'. Pending transfers can share a reference.
+  '''
+}
+
+// Platform relationships
+Ref: platforms.id < consoles.platform_id [delete: restrict, update: restrict]
+Ref: platforms.id < rental_plans.platform_id [delete: restrict, update: restrict]
+
+// Rental relationships
+Ref: users.id < rentals.user_id [delete: restrict, update: restrict]
+Ref: consoles.id < rentals.console_id [delete: restrict, update: restrict]
+Ref: rental_plans.id < rentals.rental_plan_id [delete: restrict, update: restrict]
+Ref: users.id < rentals.returned_by [delete: restrict, update: restrict]
+
+// Topup relationships
+Ref: users.id < topups.user_id [delete: restrict, update: restrict]
+Ref: users.id < topups.verified_by [delete: restrict, update: restrict]
