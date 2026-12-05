@@ -25,6 +25,17 @@ func NewAuthHandler(
 	}
 }
 
+// @Summary Register
+// @Description Register a customer account.
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dto.RegisterRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.UserResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "EMAIL_ALREADY_EXISTS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/auth/register [post]
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req dto.RegisterRequest
 
@@ -96,6 +107,17 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	)
 }
 
+// @Summary Login
+// @Description Authenticate with email and password and return a JWT.
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dto.LoginRequest true "Request body"
+// @Success 200 {object} response.BaseResponse{data=dto.LoginResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "INVALID_CREDENTIALS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/auth/login [post]
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req dto.LoginRequest
 

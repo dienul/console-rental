@@ -26,6 +26,21 @@ func NewConsoleHandler(
 	}
 }
 
+// @Summary Create Console
+// @Description Add a console with a unique serial number and positive security deposit. Requires the admin role.
+// @Tags Consoles
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.CreateConsoleRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.AdminConsoleResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "PLATFORM_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "SERIAL_NUMBER_ALREADY_EXISTS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/consoles [post]
 func (h *ConsoleHandler) CreateConsole(c *gin.Context) {
 
 	var req dto.CreateConsoleRequest
@@ -104,6 +119,22 @@ func (h *ConsoleHandler) CreateConsole(c *gin.Context) {
 	)
 }
 
+// @Summary Update Console
+// @Description Replace the serial number and security deposit of an available console. Requires the admin role.
+// @Tags Consoles
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Param request body dto.UpdateConsoleRequest true "Request body"
+// @Success 200 {object} response.BaseResponse{data=dto.AdminConsoleResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "CONSOLE_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "CONSOLE_CURRENTLY_RENTED, SERIAL_NUMBER_ALREADY_EXISTS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/consoles/{id} [put]
 func (h *ConsoleHandler) UpdateConsole(c *gin.Context) {
 
 	// 1. Parse path parameter
@@ -212,6 +243,22 @@ func (h *ConsoleHandler) UpdateConsole(c *gin.Context) {
 	)
 }
 
+// @Summary Get Consoles
+// @Description List consoles with optional stock, platform and category filters.
+// @Tags Consoles
+// @Produce json
+// @Param search query string false "Search text" maxlength(150)
+// @Param platform_id query int false "Local platform ID" minimum(1)
+// @Param category query string false "Platform category (case-insensitive)"
+// @Param availability query bool false "Console availability"
+// @Param page query int false "Page number" default(1) minimum(1)
+// @Param limit query int false "Items per page" default(10) minimum(1) maximum(100)
+// @Param sort query string false "Sort field" default(created_at) Enums(created_at,security_deposit)
+// @Param order query string false "Sort direction" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.ConsoleResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR, INVALID_CATEGORY"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/consoles [get]
 func (h *ConsoleHandler) GetConsoles(c *gin.Context) {
 
 	var req dto.ListConsoleRequest
@@ -295,6 +342,16 @@ func (h *ConsoleHandler) GetConsoles(c *gin.Context) {
 	)
 }
 
+// @Summary Get Console Detail
+// @Description Read a console and its active rental plans.
+// @Tags Consoles
+// @Produce json
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.ConsoleDetailResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "CONSOLE_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/consoles/{id} [get]
 func (h *ConsoleHandler) GetConsoleDetail(c *gin.Context) {
 
 	id, err := strconv.ParseInt(

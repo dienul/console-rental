@@ -4,22 +4,22 @@ import "github.com/gin-gonic/gin"
 
 type BaseResponse struct {
 	Success bool            `json:"success"`
-	Message string          `json:"message"`
+	Message string          `json:"message" example:"Request completed"`
 	Data    any             `json:"data"`
 	Error   *ErrorResponse  `json:"error"`
 	Meta    *PaginationMeta `json:"meta,omitempty"`
 }
 
 type ErrorResponse struct {
-	Code    string         `json:"code"`
+	Code    string         `json:"code" example:"VALIDATION_ERROR"`
 	Details map[string]any `json:"details"`
 }
 
 type PaginationMeta struct {
-	Page       int   `json:"page"`
-	Limit      int   `json:"limit"`
-	TotalItems int64 `json:"total_items"`
-	TotalPages int   `json:"total_pages"`
+	Page       int   `json:"page" example:"1"`
+	Limit      int   `json:"limit" example:"10"`
+	TotalItems int64 `json:"total_items" example:"23"`
+	TotalPages int   `json:"total_pages" example:"3"`
 }
 
 func Success(

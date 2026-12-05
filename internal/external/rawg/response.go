@@ -15,6 +15,7 @@ type ParentPlatform struct {
 }
 
 type ParentPlatformsResponse struct {
+	Next    string           `json:"next"`
 	Count   int              `json:"count"`
 	Results []ParentPlatform `json:"results"`
 }

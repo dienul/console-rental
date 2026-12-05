@@ -26,6 +26,22 @@ func NewPlatformHandler(
 	}
 }
 
+// @Summary Explore Platforms
+// @Description Explore supported RAWG platforms and their import status. Requires the admin role.
+// @Tags Platforms
+// @Produce json
+// @Security BearerAuth
+// @Param search query string false "Search text" maxlength(150)
+// @Param category query string false "Platform category (case-insensitive)"
+// @Param page query int false "Page number" default(1) minimum(1)
+// @Param limit query int false "Items per page" default(10) minimum(1) maximum(100)
+// @Success 200 {object} response.BaseResponse{data=[]dto.ExplorePlatformResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR, INVALID_CATEGORY"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Failure 502 {object} response.BaseResponse{error=response.ErrorResponse} "RAWG_API_ERROR"
+// @Router /api/v1/admin/rawg/platforms [get]
 func (h *PlatformHandler) ExplorePlatforms(c *gin.Context) {
 
 	var req dto.ExplorePlatformRequest
@@ -107,6 +123,22 @@ func (h *PlatformHandler) ExplorePlatforms(c *gin.Context) {
 	)
 }
 
+// @Summary Import Platform
+// @Description Import supported platform metadata from RAWG into the local catalog. Requires the admin role.
+// @Tags Platforms
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.ImportPlatformRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.PlatformResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR, UNSUPPORTED_PLATFORM_CATEGORY"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RAWG_PLATFORM_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "PLATFORM_ALREADY_IMPORTED"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Failure 502 {object} response.BaseResponse{error=response.ErrorResponse} "RAWG_API_ERROR"
+// @Router /api/v1/admin/platforms/import [post]
 func (h *PlatformHandler) ImportPlatform(c *gin.Context) {
 
 	var req dto.ImportPlatformRequest
@@ -205,6 +237,20 @@ func (h *PlatformHandler) ImportPlatform(c *gin.Context) {
 	)
 }
 
+// @Summary Get Platforms
+// @Description List imported platforms with local stock counts.
+// @Tags Platforms
+// @Produce json
+// @Param search query string false "Search text" maxlength(150)
+// @Param category query string false "Platform category (case-insensitive)"
+// @Param page query int false "Page number" default(1) minimum(1)
+// @Param limit query int false "Items per page" default(10) minimum(1) maximum(100)
+// @Param sort query string false "Sort field" default(created_at) Enums(created_at,name)
+// @Param order query string false "Sort direction" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.PlatformListResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR, INVALID_CATEGORY"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/platforms [get]
 func (h *PlatformHandler) GetPlatforms(c *gin.Context) {
 
 	var req dto.ListPlatformRequest
@@ -293,6 +339,16 @@ func (h *PlatformHandler) GetPlatforms(c *gin.Context) {
 	)
 }
 
+// @Summary Get Platform Detail
+// @Description Read an imported platform and its local stock counts.
+// @Tags Platforms
+// @Produce json
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.PlatformDetailResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "PLATFORM_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/platforms/{id} [get]
 func (h *PlatformHandler) GetPlatformDetail(c *gin.Context) {
 
 	id, err := strconv.ParseInt(

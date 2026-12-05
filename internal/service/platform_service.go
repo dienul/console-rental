@@ -252,14 +252,6 @@ func (s *PlatformService) GetPlatforms(
 			domain.ErrInvalidOrder
 	}
 
-	// Prevent integer overflow when calculating offset
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
-	}
-
 	filter := domain.PlatformFilter{
 		Search:   search,
 		Category: category,

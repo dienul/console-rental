@@ -3,10 +3,14 @@ package router
 import (
 	"net/http"
 
+	_ "game-console-rental/docs"
+
 	"game-console-rental/internal/handler"
 	"game-console-rental/internal/response"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 func NewRouter(
@@ -25,16 +29,8 @@ func NewRouter(
 	r := gin.Default()
 	r.SetTrustedProxies(nil)
 
-	r.GET("/health", func(c *gin.Context) {
-		response.Success(
-			c,
-			http.StatusOK,
-			"Application is running",
-			gin.H{
-				"status": "healthy",
-			},
-		)
-	})
+	r.GET("/health", health)
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	api := r.Group("/api/v1")
 
@@ -84,4 +80,18 @@ func NewRouter(
 	)
 
 	return r
+}
+
+type healthPayload struct {
+	Status string `json:"status" example:"healthy"`
+}
+
+// @Summary Check health
+// @Description Report application health.
+// @Tags System
+// @Produce json
+// @Success 200 {object} response.BaseResponse{data=healthPayload} "Success"
+// @Router /health [get]
+func health(c *gin.Context) {
+	response.Success(c, http.StatusOK, "Application is running", healthPayload{Status: "healthy"})
 }

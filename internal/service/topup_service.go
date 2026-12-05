@@ -139,14 +139,6 @@ func (s *TopupService) GetCustomerTopups(
 			domain.ErrInvalidOrder
 	}
 
-	// 6. Prevent offset overflow
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
-	}
-
 	// 7. Build filter
 	filter := domain.CustomerTopupFilter{
 		UserID: userID,
@@ -234,14 +226,6 @@ func (s *TopupService) GetAdminTopups(
 	if req.Order != "asc" && req.Order != "desc" {
 		return nil, pagination.Result{},
 			domain.ErrInvalidOrder
-	}
-
-	// 5. Prevent offset overflow
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
 	}
 
 	// 6. Build filter

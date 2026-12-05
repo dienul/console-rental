@@ -26,6 +26,20 @@ func NewTopupHandler(
 	}
 }
 
+// @Summary Create Topup
+// @Description Submit a transfer for manual verification. Balance increases after admin approval. Requires the customer role.
+// @Tags Top ups
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.CreateTopupRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.TopupResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "USER_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/topups [post]
 func (h *TopupHandler) CreateTopup(c *gin.Context) {
 
 	// 1. Get authenticated user ID
@@ -125,6 +139,21 @@ func (h *TopupHandler) CreateTopup(c *gin.Context) {
 	)
 }
 
+// @Summary Get Customer Topups
+// @Description List top ups submitted by the authenticated customer. Requires the customer role.
+// @Tags Top ups
+// @Produce json
+// @Security BearerAuth
+// @Param status query string false "status" Enums(pending,approved,rejected)
+// @Param page query int false "page" default(1) minimum(1)
+// @Param limit query int false "limit" default(10) minimum(1) maximum(100)
+// @Param order query string false "order" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.TopupResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/topups [get]
 func (h *TopupHandler) GetCustomerTopups(
 	c *gin.Context,
 ) {
@@ -188,6 +217,19 @@ func (h *TopupHandler) GetCustomerTopups(
 	)
 }
 
+// @Summary Get Customer Topup Detail
+// @Description Read a top up belonging to the authenticated customer. Requires the customer role.
+// @Tags Top ups
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.TopupResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/topups/{id} [get]
 func (h *TopupHandler) GetCustomerTopupDetail(
 	c *gin.Context,
 ) {
@@ -272,6 +314,22 @@ func getTopupAuthenticatedUserID(
 	return userID, true
 }
 
+// @Summary Get Admin Topups
+// @Description List top ups with customer data and optional search and status filters. Requires the admin role.
+// @Tags Top ups
+// @Produce json
+// @Security BearerAuth
+// @Param search query string false "search"
+// @Param status query string false "status" Enums(pending,approved,rejected)
+// @Param page query int false "page" default(1) minimum(1)
+// @Param limit query int false "limit" default(10) minimum(1) maximum(100)
+// @Param order query string false "order" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.AdminTopupResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/topups [get]
 func (h *TopupHandler) GetAdminTopups(
 	c *gin.Context,
 ) {
@@ -327,6 +385,19 @@ func (h *TopupHandler) GetAdminTopups(
 	)
 }
 
+// @Summary Get Admin Topup Detail
+// @Description Read a top up with customer information. Requires the admin role.
+// @Tags Top ups
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.AdminTopupResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/topups/{id} [get]
 func (h *TopupHandler) GetAdminTopupDetail(
 	c *gin.Context,
 ) {
@@ -402,6 +473,20 @@ func handleTopupVerificationError(
 	}
 }
 
+// @Summary Approve Topup
+// @Description Approve a pending transfer and credit its amount once. Requires the admin role.
+// @Tags Top ups
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.AdminTopupResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_ALREADY_PROCESSED, TRANSFER_ALREADY_CREDITED"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/topups/{id}/approve [patch]
 func (h *TopupHandler) ApproveTopup(
 	c *gin.Context,
 ) {
@@ -452,6 +537,22 @@ func (h *TopupHandler) ApproveTopup(
 	)
 }
 
+// @Summary Reject Topup
+// @Description Reject a pending transfer with a reason. The balance is unchanged. Requires the admin role.
+// @Tags Top ups
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Param request body dto.RejectTopupRequest true "Request body"
+// @Success 200 {object} response.BaseResponse{data=dto.AdminTopupResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "TOPUP_ALREADY_PROCESSED"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/topups/{id}/reject [patch]
 func (h *TopupHandler) RejectTopup(
 	c *gin.Context,
 ) {

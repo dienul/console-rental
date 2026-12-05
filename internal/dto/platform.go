@@ -10,24 +10,24 @@ type ExplorePlatformRequest struct {
 }
 
 type ExplorePlatformResponse struct {
-	RawgPlatformID int    `json:"rawg_platform_id"`
-	Name           string `json:"name"`
+	RawgPlatformID int    `json:"rawg_platform_id" example:"15"`
+	Name           string `json:"name" example:"Sample Customer"`
 	Slug           string `json:"slug"`
-	Category       string `json:"category"`
+	Category       string `json:"category" example:"Xbox"`
 	YearStart      *int   `json:"year_start"`
 	IsImported     bool   `json:"is_imported"`
 }
 
 type ImportPlatformRequest struct {
-	RawgPlatformID int `json:"rawg_platform_id" binding:"required,gt=0"`
+	RawgPlatformID int `json:"rawg_platform_id" binding:"required,gt=0" example:"15"`
 }
 
 type PlatformResponse struct {
-	ID             int64     `json:"id"`
-	RawgPlatformID int       `json:"rawg_platform_id"`
-	Name           string    `json:"name"`
+	ID             int64     `json:"id" example:"1"`
+	RawgPlatformID int       `json:"rawg_platform_id" example:"15"`
+	Name           string    `json:"name" example:"Sample Customer"`
 	Slug           string    `json:"slug"`
-	Category       string    `json:"category"`
+	Category       string    `json:"category" example:"Xbox"`
 	YearStart      *int      `json:"year_start"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
@@ -43,9 +43,9 @@ type ListPlatformRequest struct {
 }
 
 type PlatformListResponse struct {
-	ID             int64  `json:"id"`
-	Name           string `json:"name"`
-	Category       string `json:"category"`
+	ID             int64  `json:"id" example:"1"`
+	Name           string `json:"name" example:"Sample Customer"`
+	Category       string `json:"category" example:"Xbox"`
 	YearStart      *int   `json:"year_start"`
 	TotalUnits     int64  `json:"total_units"`
 	AvailableUnits int64  `json:"available_units"`

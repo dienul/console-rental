@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -34,7 +36,7 @@ type Config struct {
 func LoadEnv() (*Config, error) {
 	if err := godotenv.Load(); err != nil {
 		if !os.IsNotExist(err) {
-			return nil, fmt.Errorf("failed to load .env: %w", err)
+			return nil, fmt.Errorf("failed to load .env")
 		}
 	}
 
@@ -42,7 +44,7 @@ func LoadEnv() (*Config, error) {
 		os.Getenv("JWT_EXPIRATION_HOURS"),
 	)
 
-	if err != nil || jwtHours <= 0 {
+	if err != nil || jwtHours <= 0 || int64(jwtHours) > int64((1<<63-1)/time.Hour) {
 		return nil, fmt.Errorf("invalid JWT_EXPIRATION_HOURS")
 	}
 
@@ -96,7 +98,7 @@ func (c *Config) Validate() error {
 	}
 
 	for key, value := range required {
-		if value == "" {
+		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf(
 				"environment variable %s is required", key,
 			)

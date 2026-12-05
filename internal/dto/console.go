@@ -3,30 +3,30 @@ package dto
 import "time"
 
 type CreateConsoleRequest struct {
-	PlatformID      int64  `json:"platform_id" binding:"required,gt=0"`
-	SerialNumber    string `json:"serial_number" binding:"required,max=100"`
-	SecurityDeposit int64  `json:"security_deposit" binding:"required,gt=0"`
+	PlatformID      int64  `json:"platform_id" binding:"required,gt=0" example:"1"`
+	SerialNumber    string `json:"serial_number" binding:"required,max=100" example:"DEMO-001"`
+	SecurityDeposit int64  `json:"security_deposit" binding:"required,gt=0" example:"20000"`
 }
 
 type ConsolePlatformResponse struct {
-	ID       int64  `json:"id"`
-	Name     string `json:"name"`
-	Category string `json:"category"`
+	ID       int64  `json:"id" example:"1"`
+	Name     string `json:"name" example:"Sample Customer"`
+	Category string `json:"category" example:"Xbox"`
 }
 
 type AdminConsoleResponse struct {
-	ID              int64                   `json:"id"`
+	ID              int64                   `json:"id" example:"1"`
 	Platform        ConsolePlatformResponse `json:"platform"`
-	SerialNumber    string                  `json:"serial_number"`
-	Availability    bool                    `json:"availability"`
-	SecurityDeposit int64                   `json:"security_deposit"`
+	SerialNumber    string                  `json:"serial_number" example:"DEMO-001"`
+	Availability    bool                    `json:"availability" example:"true"`
+	SecurityDeposit int64                   `json:"security_deposit" example:"20000"`
 	CreatedAt       time.Time               `json:"created_at"`
 	UpdatedAt       time.Time               `json:"updated_at"`
 }
 
 type UpdateConsoleRequest struct {
-	SerialNumber    string `json:"serial_number" binding:"required,max=100"`
-	SecurityDeposit int64  `json:"security_deposit" binding:"required,gt=0"`
+	SerialNumber    string `json:"serial_number" binding:"required,max=100" example:"DEMO-001"`
+	SecurityDeposit int64  `json:"security_deposit" binding:"required,gt=0" example:"20000"`
 }
 
 type ListConsoleRequest struct {
@@ -41,18 +41,18 @@ type ListConsoleRequest struct {
 }
 
 type ConsoleResponse struct {
-	ID              int64                   `json:"id"`
+	ID              int64                   `json:"id" example:"1"`
 	Platform        ConsolePlatformResponse `json:"platform"`
-	Availability    bool                    `json:"availability"`
-	SecurityDeposit int64                   `json:"security_deposit"`
+	Availability    bool                    `json:"availability" example:"true"`
+	SecurityDeposit int64                   `json:"security_deposit" example:"20000"`
 }
 
 type ConsoleRentalPlanResponse struct {
-	ID           int64  `json:"id"`
-	Name         string `json:"name"`
-	DurationDays int    `json:"duration_days"`
-	Price        int64  `json:"price"`
-	IsActive     bool   `json:"is_active"`
+	ID           int64  `json:"id" example:"1"`
+	Name         string `json:"name" example:"Sample Customer"`
+	DurationDays int    `json:"duration_days" example:"7"`
+	Price        int64  `json:"price" example:"10000"`
+	IsActive     bool   `json:"is_active" example:"false"`
 }
 
 type ConsoleDetailResponse struct {

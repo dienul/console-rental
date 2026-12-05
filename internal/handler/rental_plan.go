@@ -26,6 +26,21 @@ func NewRentalPlanHandler(
 	}
 }
 
+// @Summary Create Rental Plan
+// @Description Create one plan per platform and duration. Supported durations are 7, 30 and 365 days. Requires the admin role.
+// @Tags Rental plans
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.CreateRentalPlanRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.RentalPlanResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "PLATFORM_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_PLAN_ALREADY_EXISTS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rental-plans [post]
 func (h *RentalPlanHandler) CreateRentalPlan(c *gin.Context) {
 
 	var req dto.CreateRentalPlanRequest
@@ -140,6 +155,21 @@ func handleRentalPlanUpdateError(
 	}
 }
 
+// @Summary Update Rental Plan Price
+// @Description Change the price for future rentals. Existing rental snapshots retain their prices. Requires the admin role.
+// @Tags Rental plans
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Param request body dto.UpdateRentalPlanPriceRequest true "Request body"
+// @Success 200 {object} response.BaseResponse{data=dto.RentalPlanResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_PLAN_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rental-plans/{id} [put]
 func (h *RentalPlanHandler) UpdateRentalPlanPrice(
 	c *gin.Context,
 ) {
@@ -194,6 +224,21 @@ func (h *RentalPlanHandler) UpdateRentalPlanPrice(
 	)
 }
 
+// @Summary Update Rental Plan Status
+// @Description Enable or disable the plan for future rentals. Requires the admin role.
+// @Tags Rental plans
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Param request body dto.UpdateRentalPlanStatusRequest true "Request body"
+// @Success 200 {object} response.BaseResponse{data=dto.RentalPlanResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_PLAN_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rental-plans/{id}/status [patch]
 func (h *RentalPlanHandler) UpdateRentalPlanStatus(
 	c *gin.Context,
 ) {
@@ -248,6 +293,16 @@ func (h *RentalPlanHandler) UpdateRentalPlanStatus(
 	)
 }
 
+// @Summary Get Active Rental Plans
+// @Description List active rental plans for the platform.
+// @Tags Rental plans
+// @Produce json
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=[]dto.ConsoleRentalPlanResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "PLATFORM_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/platforms/{id}/plans [get]
 func (h *RentalPlanHandler) GetActiveRentalPlans(
 	c *gin.Context,
 ) {

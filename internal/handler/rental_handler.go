@@ -26,6 +26,21 @@ func NewRentalHandler(
 	}
 }
 
+// @Summary Create Rental
+// @Description Rent an available console using an active plan. The balance is charged and transaction amounts are snapshotted. Requires the customer role.
+// @Tags Rentals
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body dto.CreateRentalRequest true "Request body"
+// @Success 201 {object} response.BaseResponse{data=dto.CreateRentalResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR, RENTAL_PLAN_MISMATCH"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "USER_NOT_FOUND, CONSOLE_NOT_FOUND, RENTAL_PLAN_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "INSUFFICIENT_BALANCE, CONSOLE_NOT_AVAILABLE, RENTAL_PLAN_INACTIVE, OVERDUE_RENTAL_EXISTS"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/rentals [post]
 func (h *RentalHandler) CreateRental(c *gin.Context) {
 
 	userID, ok := getRentalAuthenticatedUserID(c)
@@ -100,6 +115,22 @@ func getRentalAuthenticatedUserID(
 	return userID, true
 }
 
+// @Summary Get Customer Rentals
+// @Description List rentals belonging to the authenticated customer. Rented excludes overdue rentals. Requires the customer role.
+// @Tags Rentals
+// @Produce json
+// @Security BearerAuth
+// @Param status query string false "status" Enums(rented,overdue,returned)
+// @Param platform_id query int false "platform id" minimum(1)
+// @Param page query int false "page" default(1) minimum(1)
+// @Param limit query int false "limit" default(10) minimum(1) maximum(100)
+// @Param order query string false "order" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.RentalResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/rentals [get]
 func (h *RentalHandler) GetCustomerRentals(
 	c *gin.Context,
 ) {
@@ -167,6 +198,19 @@ func (h *RentalHandler) GetCustomerRentals(
 	)
 }
 
+// @Summary Get Customer Rental Detail
+// @Description Read a rental belonging to the authenticated customer. Requires the customer role.
+// @Tags Rentals
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.RentalResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/rentals/{id} [get]
 func (h *RentalHandler) GetCustomerRentalDetail(
 	c *gin.Context,
 ) {
@@ -245,6 +289,23 @@ func toAdminRentalResponse(
 	}
 }
 
+// @Summary Get Admin Rentals
+// @Description List rentals with customer details, console serial numbers, and computed status. Requires the admin role.
+// @Tags Rentals
+// @Produce json
+// @Security BearerAuth
+// @Param search query string false "search"
+// @Param status query string false "status" Enums(rented,overdue,returned)
+// @Param platform_id query int false "platform id" minimum(1)
+// @Param page query int false "page" default(1) minimum(1)
+// @Param limit query int false "limit" default(10) minimum(1) maximum(100)
+// @Param order query string false "order" default(desc) Enums(asc,desc)
+// @Success 200 {object} response.BaseResponse{data=[]dto.AdminRentalResponse,meta=response.PaginationMeta} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rentals [get]
 func (h *RentalHandler) GetAdminRentals(
 	c *gin.Context,
 ) {
@@ -304,6 +365,19 @@ func (h *RentalHandler) GetAdminRentals(
 	)
 }
 
+// @Summary Get Admin Rental Detail
+// @Description Read a rental and its customer and console details. Requires the admin role.
+// @Tags Rentals
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.AdminRentalResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rentals/{id} [get]
 func (h *RentalHandler) GetAdminRentalDetail(
 	c *gin.Context,
 ) {
@@ -350,6 +424,20 @@ func (h *RentalHandler) GetAdminRentalDetail(
 	)
 }
 
+// @Summary Return Rental
+// @Description Confirm an early or late return, refund the snapshotted deposit once, and make the console available. Requires the admin role.
+// @Tags Rentals
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Resource ID" minimum(1)
+// @Success 200 {object} response.BaseResponse{data=dto.ReturnRentalResponse} "Success"
+// @Failure 400 {object} response.BaseResponse{error=response.ErrorResponse} "VALIDATION_ERROR"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 403 {object} response.BaseResponse{error=response.ErrorResponse} "FORBIDDEN"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_NOT_FOUND, USER_NOT_FOUND, CONSOLE_NOT_FOUND"
+// @Failure 409 {object} response.BaseResponse{error=response.ErrorResponse} "RENTAL_ALREADY_RETURNED"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/admin/rentals/{id}/return [patch]
 func (h *RentalHandler) ReturnRental(
 	c *gin.Context,
 ) {

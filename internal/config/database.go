@@ -3,12 +3,15 @@ package config
 import (
 	"context"
 	"fmt"
+	"log"
 	"net"
 	"net/url"
+	"os"
 	"time"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 func ConnectDB(cfg *Config) (*gorm.DB, error) {
@@ -28,6 +31,10 @@ func ConnectDB(cfg *Config) (*gorm.DB, error) {
 		postgres.Open(dsn.String()),
 		&gorm.Config{
 			DisableAutomaticPing: true,
+			Logger: logger.New(log.New(os.Stderr, "", log.LstdFlags), logger.Config{
+				LogLevel:             logger.Warn,
+				ParameterizedQueries: true,
+			}),
 		},
 	)
 

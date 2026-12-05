@@ -25,6 +25,16 @@ func NewUserHandler(
 	}
 }
 
+// @Summary Get Profile
+// @Description Read the profile and balance of the authenticated account. Requires authentication.
+// @Tags Users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} response.BaseResponse{data=dto.ProfileResponse} "Success"
+// @Failure 401 {object} response.BaseResponse{error=response.ErrorResponse} "UNAUTHORIZED, INVALID_TOKEN, TOKEN_EXPIRED"
+// @Failure 404 {object} response.BaseResponse{error=response.ErrorResponse} "USER_NOT_FOUND"
+// @Failure 500 {object} response.BaseResponse{error=response.ErrorResponse} "INTERNAL_SERVER_ERROR"
+// @Router /api/v1/users/me [get]
 func (h *UserHandler) GetProfile(c *gin.Context) {
 
 	// Get user ID from middleware

@@ -1,5 +1,7 @@
 package pagination
 
+import "math"
+
 type Params struct {
 	Page  int
 	Limit int
@@ -15,7 +17,8 @@ type Result struct {
 func (p Params) IsValid() bool {
 	return p.Page >= 1 &&
 		p.Limit >= 1 &&
-		p.Limit <= 100
+		p.Limit <= 100 &&
+		p.Page-1 <= math.MaxInt/p.Limit
 }
 
 func (p Params) Offset() int {

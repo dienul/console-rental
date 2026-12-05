@@ -3,20 +3,20 @@ package dto
 import "time"
 
 type CreateTopupRequest struct {
-	Amount            int64  `json:"amount" binding:"required,gte=10000,lte=1000000"`
-	SenderName        string `json:"sender_name" binding:"required,max=100"`
-	BankName          string `json:"bank_name" binding:"required,max=50"`
-	TransferReference string `json:"transfer_reference" binding:"required,max=100"`
+	Amount            int64  `json:"amount" binding:"required,gte=10000,lte=1000000" example:"10000"`
+	SenderName        string `json:"sender_name" binding:"required,max=100" example:"Sample Customer"`
+	BankName          string `json:"bank_name" binding:"required,max=50" example:"SAMPLE BANK"`
+	TransferReference string `json:"transfer_reference" binding:"required,max=100" example:"DEMO-TRANSFER-01"`
 }
 
 type TopupResponse struct {
-	ID                int64      `json:"id"`
-	Amount            int64      `json:"amount"`
-	SenderName        string     `json:"sender_name"`
-	BankName          string     `json:"bank_name"`
-	TransferReference string     `json:"transfer_reference"`
+	ID                int64      `json:"id" example:"1"`
+	Amount            int64      `json:"amount" example:"10000"`
+	SenderName        string     `json:"sender_name" example:"Sample Customer"`
+	BankName          string     `json:"bank_name" example:"SAMPLE BANK"`
+	TransferReference string     `json:"transfer_reference" example:"DEMO-TRANSFER-01"`
 	Status            string     `json:"status"`
-	RejectionReason   *string    `json:"rejection_reason"`
+	RejectionReason   *string    `json:"rejection_reason" example:"Reference could not be verified"`
 	VerifiedBy        *int64     `json:"verified_by"`
 	VerifiedAt        *time.Time `json:"verified_at"`
 	CreatedAt         time.Time  `json:"created_at"`
@@ -39,9 +39,9 @@ type ListAdminTopupRequest struct {
 }
 
 type TopupCustomerResponse struct {
-	ID    int64  `json:"id"`
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	ID    int64  `json:"id" example:"1"`
+	Name  string `json:"name" example:"Sample Customer"`
+	Email string `json:"email" example:"customer@example.test"`
 }
 
 type AdminTopupResponse struct {
@@ -50,5 +50,5 @@ type AdminTopupResponse struct {
 }
 
 type RejectTopupRequest struct {
-	RejectionReason string `json:"rejection_reason" binding:"required,max=500"`
+	RejectionReason string `json:"rejection_reason" binding:"required,max=500" example:"Reference could not be verified"`
 }

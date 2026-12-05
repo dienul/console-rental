@@ -94,14 +94,6 @@ func (s *RentalService) GetCustomerRentals(
 			domain.ErrInvalidOrder
 	}
 
-	// 6. Prevent offset overflow
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
-	}
-
 	// 7. Build repository filter
 	filter := domain.CustomerRentalFilter{
 		UserID:     userID,
@@ -195,14 +187,6 @@ func (s *RentalService) GetAdminRentals(
 	if req.Order != "asc" && req.Order != "desc" {
 		return nil, pagination.Result{},
 			domain.ErrInvalidOrder
-	}
-
-	// 6. Prevent offset overflow
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
 	}
 
 	// 7. Build repository filter

@@ -180,14 +180,6 @@ func (s *ConsoleService) GetConsoles(
 			domain.ErrInvalidOrder
 	}
 
-	// Prevent offset overflow
-	maxInt := int(^uint(0) >> 1)
-
-	if params.Page-1 > maxInt/params.Limit {
-		return nil, pagination.Result{},
-			domain.ErrInvalidPagination
-	}
-
 	filter := domain.ConsoleFilter{
 		Search:       search,
 		PlatformID:   req.PlatformID,
@@ -199,8 +191,7 @@ func (s *ConsoleService) GetConsoles(
 		Offset:       params.Offset(),
 	}
 
-	consoles, totalItems, err :=
-		s.consoleRepo.FindAll(ctx, filter)
+	consoles, totalItems, err := s.consoleRepo.FindAll(ctx, filter)
 
 	if err != nil {
 		return nil, pagination.Result{}, err
